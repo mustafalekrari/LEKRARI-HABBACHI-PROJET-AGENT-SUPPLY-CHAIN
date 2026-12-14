@@ -1,0 +1,19 @@
+question,intention,perturbation,cible
+Quelle est la prévision de demande pour SOS001L12P ?,prevision,,
+Combien allons-nous vendre de ATN01K24P le mois prochain ?,prevision,,
+Prévois la demande de POP001L12P sur un horizon de 8 semaines,prevision,,
+Donne-moi le plan de production sur 4 semaines,plan,,
+Comment répartir la production entre les usines ?,plan,,
+Grève à l'usine 1915 pendant 2 semaines : que faire ?,scenario,greve,1915
+Les ouvriers de l'usine 2103 sont en grève 3 semaines,scenario,greve,2103
+Arrêt de l'usine 1901 pendant une semaine,scenario,greve,1901
+Le fournisseur du groupe S a 2 semaines de retard,scenario,retard_fournisseur,S
+Rupture d'approvisionnement matière pour le groupe P,scenario,retard_fournisseur,P
+Le fournisseur de SOS001L12P livre seulement 50 % pendant 3 semaines,scenario,retard_fournisseur,S
+Pic de demande de 30 % sur le groupe S,scenario,pic_demande,S
+La demande explose de 60 % pendant 3 semaines,scenario,pic_demande,tous
+Hausse des commandes de ATN01K24P de 20 %,scenario,pic_demande,A
++40 % de demande sur le groupe M,scenario,pic_demande,M
+Quel temps fera-t-il demain à Casablanca ?,INDETERMINE,,
+Écris-moi un poème,INDETERMINE,,
+Qui a gagné le match hier ?,INDETERMINE,,

@@ -1,0 +1,28 @@
+{
+  "source": "supplygraph",
+  "produits": 40,
+  "usines": 25,
+  "semaines": 31,
+  "periode": [
+    "2023-01-08",
+    "2023-08-06"
+  ],
+  "decoupage": {
+    "apprentissage": 23,
+    "validation": 4,
+    "test": 4
+  },
+  "graine": 42,
+  "wape_validation": {
+    "naif (semaine précédente)": 0.63,
+    "moyenne mobile 4 semaines": 0.486,
+    "moyenne mobile 8 semaines": 0.46,
+    "ridge relative (sklearn)": 0.48,
+    "gradient boosting (sklearn)": 0.577
+  },
+  "modele_retenu": "moyenne mobile 8 semaines",
+  "wape_test": 0.204,
+  "wape_test_reference_naive": 0.263,
+  "seuil_acceptation": 0.25,
+  "accepte": true
+}
