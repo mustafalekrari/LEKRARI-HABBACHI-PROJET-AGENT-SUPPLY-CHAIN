@@ -2,6 +2,13 @@
 
 Le numéro de version suit les TP : 0.N.0 à la fin du TP N. Chaque version publiée porte une étiquette Git `v0.N.0`.
 
+## 0.8.0 : l'interface React
+
+- L'interface Streamlit est remplacée par une page React (Vite, TypeScript, Recharts) dans `frontend/`, aux mêmes quatre onglets.
+- La page construite (`ui/web/`) est versionnée et servie par FastAPI à la racine : une seule adresse, http://127.0.0.1:8000, et Node n'est pas nécessaire pour lancer le projet. Les routes de l'API restent prioritaires.
+- `lancer.py` ouvre l'interface sur le port de l'API ; `supplychain ui` lance l'API et ouvre le navigateur ; Streamlit quitte les dépendances.
+- Tests : vitest pour la logique d'affichage, `tests/test_interface.py` pour la page servie ; la CI construit la page et vérifie que `ui/web/` est à jour.
+
 ## 0.7.0 (TP7) : le RAG local
 
 - Kit du TP7 intégré : client LLM (`llm/`), RAG (`rag/` : découpage, ChromaDB, recherche, génération JSON validée, vérification des citations, évaluation), scripts T1 à T5, document piégé, `verif_tp7.py`, `outils_tp7.ps1`.

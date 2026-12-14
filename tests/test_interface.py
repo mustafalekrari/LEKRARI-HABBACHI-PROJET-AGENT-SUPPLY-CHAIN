@@ -1,73 +1,51 @@
-"""Tests de la page Streamlit, branchée sur l'API de démonstration."""
+"""L'interface React (frontend/) construite dans ui/web/ et servie par l'API à la racine.
+
+La logique d'affichage est testée côté JavaScript par vitest (frontend/src/format.test.ts) ;
+ici on vérifie que la page est livrée, qu'elle n'écrase aucune route de l'API, et qu'elle
+appelle bien les routes qui existent.
+"""
+import re
 from pathlib import Path
 
-import httpx
-import pytest
-from streamlit.testing.v1 import AppTest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 
-from ui import client
+from api.main import PAGE, monter_interface
 
-APP_PATH = Path(__file__).resolve().parents[1] / "ui" / "app.py"
-
-
-@pytest.fixture()
-def page(api, monkeypatch):
-    monkeypatch.setattr(client, "creer_session", lambda: api)
-    monkeypatch.setattr(api, "close", lambda: None)  # la page ferme sa session à chaque exécution
-    return executer_page()
+RACINE = Path(__file__).resolve().parents[1]
 
 
-def executer_page() -> AppTest:
-    """AppTest de Streamlit 1.39 perd parfois l'état client au premier run : on réessaie une fois."""
-    for essai in range(2):
-        try:
-            return AppTest.from_file(str(APP_PATH), default_timeout=120).run()
-        except KeyError:
-            if essai:
-                raise
-    raise AssertionError("inaccessible")
+def test_page_construite_et_versionnee():
+    """ui/web/ est commité : le professeur n'a pas besoin de Node pour voir la page."""
+    assert (PAGE / "index.html").is_file(), "lancez : cd frontend && npm ci && npm run build"
+    assert list((PAGE / "assets").glob("index-*.js")) and list((PAGE / "assets").glob("index-*.css"))
 
 
-def test_page_affiche_l_etat_et_les_onglets(page):
-    assert not page.exception
-    assert any("API prête" in c.value for c in page.caption)
-    assert [t.label for t in page.tabs] == ["Agent", "Prévisions", "Plan de production", "Perturbations"]
+def test_la_racine_sert_la_page(api):
+    r = api.get("/")
+    assert r.status_code == 200 and 'id="racine"' in r.text
+    script = re.search(r'src="\./(assets/index-[^"]+\.js)"', r.text).group(1)
+    assert api.get(f"/{script}").status_code == 200
 
 
-def test_question_a_l_agent(page):
-    page.text_input[0].set_value("Le fournisseur du groupe S a 2 semaines de retard").run()
-    page.button[0].click().run()
-    assert not page.exception
-    assert any("fournisseur secondaire" in m.value for m in page.markdown)
+def test_les_routes_de_l_api_restent_prioritaires(api):
+    assert api.get("/health").json()["status"] == "ok"
+    assert api.get("/docs").status_code == 200
+    assert api.post("/agent", json={"question": "plan de production"}).json()["intention"] == "plan"
 
 
-def test_question_hors_perimetre(page):
-    page.text_input[0].set_value("Quel temps fait-il ?").run()
-    page.button[0].click().run()
-    assert any("Je ne sais pas" in i.value for i in page.info)
+def test_la_page_appelle_les_routes_existantes(api):
+    """Chaque route utilisée dans frontend/src/api.ts répond (pas de 404 caché derrière la page)."""
+    source = (RACINE / "frontend" / "src" / "api.ts").read_text(encoding="utf-8")
+    routes = set(re.findall(r'appeler<\w+>\("(/[a-z]+)"', source))
+    assert routes == {"/health", "/reseau", "/prevision", "/plan", "/scenario", "/agent"}
+    chemins = {r.path for r in api.app.routes}
+    assert routes <= chemins
 
 
-def test_plan_affiche_les_indicateurs(page):
-    page.button[2].click().run()
-    assert not page.exception
-    assert [m.label for m in page.metric] == [
-        "Coût total", "Taux de service", "Utilisation usines", "Usine la plus chargée"
-    ]
-
-
-def test_scenario_affiche_la_recommandation(page):
-    page.button[3].click().run()  # retard fournisseur, tous les groupes, 100 % perdu, 2 semaines
-    assert not page.exception
-    assert page.success or page.warning
-
-
-def test_api_injoignable(monkeypatch):
-    def panne(requete):
-        raise httpx.ConnectError("refus", request=requete)
-
-    monkeypatch.setattr(
-        client, "creer_session",
-        lambda: httpx.Client(base_url="http://test", transport=httpx.MockTransport(panne)),
-    )
-    page = executer_page()
-    assert any("API injoignable" in e.value for e in page.error)
+def test_sans_page_construite_l_api_fonctionne_seule(tmp_path):
+    application = FastAPI()
+    assert monter_interface(application, tmp_path) is False
+    assert TestClient(application).get("/").status_code == 404
+    (tmp_path / "index.html").write_text("<div id=racine></div>", encoding="utf-8")
+    assert monter_interface(FastAPI(), tmp_path) is True

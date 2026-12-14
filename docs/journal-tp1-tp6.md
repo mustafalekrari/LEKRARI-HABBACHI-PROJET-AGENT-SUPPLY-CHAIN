@@ -375,6 +375,8 @@ Success: no issues found in 4 source files
 
 ## TP5 : l'interface Streamlit
 
+> Depuis la version 0.8.0, cette interface est remplacée par une page React servie par l'API (`frontend/`, `ui/web/`). Les contrôles ci-dessous décrivent l'état du TP5.
+
 ### T11 · La page complète (membre B)
 
 ```bash

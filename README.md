@@ -27,8 +27,8 @@ irm https://raw.githubusercontent.com/mustafalekrari/LEKRARI-HABBACHI-PROJET-AGE
 ```
 
 Au bout de quelques minutes la première fois (quelques secondes ensuite), l'interface
-s'ouvre dans le navigateur sur http://localhost:8501 ; l'API et sa documentation sont sur
-http://127.0.0.1:8000/docs. Ctrl+C arrête tout. Seul prérequis : une connexion Internet.
+s'ouvre dans le navigateur sur http://127.0.0.1:8000 (interface React) ; la documentation de
+l'API est sur http://127.0.0.1:8000/docs. Ctrl+C arrête tout. Seul prérequis : une connexion Internet.
 
 | Pour… | macOS / Linux | Windows |
 | --- | --- | --- |
@@ -100,7 +100,8 @@ supplychain-agent/
 ├── llm/, rag/         # TP7 : client LLM local et RAG (découpage, index, recherche, génération)
 ├── pieges/            # TP7 : document piégé pour l'exercice d'injection
 ├── api/               # API FastAPI
-├── ui/                # client API et interface Streamlit
+├── frontend/          # sources de l'interface React (Vite, TypeScript, Recharts, vitest)
+├── ui/web/            # la page React construite, servie par l'API (versionnée : pas besoin de Node)
 ├── tests/             # pytest (environnement, données, modèle, optimiseur, agent, API, interface)
 ├── scripts/           # utilitaires (check_setup, nouveau cas de cadrage)
 └── docs/              # cadrage, journal, captures, notes et sources des comptes rendus
@@ -115,7 +116,7 @@ SupplyGraph ─► donnees.py ─► prevision.py ─► optimiseur.py (PuLP/CBC
                                       agent.py ◄──────────────────────────────┘
                           (comprend la question, appelle les outils, explique les chiffres)
                                           │
-                                 api/ (FastAPI) ─► ui/ (Streamlit)
+                                 api/ (FastAPI) ─► interface React (frontend/ → ui/web/)
 ```
 
 ## TP2 : données et modèle de prévision
@@ -156,16 +157,26 @@ mypy api
 pre-commit install
 ```
 
-Pour démarrer l'application, ouvrez deux terminaux :
+## L'interface React (0.8.0)
+
+L'interface Streamlit du TP5 a été remplacée par une page **React** (Vite, TypeScript,
+Recharts), aux mêmes quatre onglets : Agent, Prévisions, Plan de production, Perturbations.
+La page construite (`ui/web/`) est versionnée et servie par l'API elle-même : un seul
+processus, une seule adresse (http://127.0.0.1:8000), et aucun besoin de Node pour la lancer.
 
 ```bash
-uvicorn api.main:app --reload
-streamlit run ui/app.py
+uvicorn api.main:app        # API + interface sur http://127.0.0.1:8000
 ```
 
-La page a quatre onglets : l'agent (question libre), les prévisions, le plan de
-production et les perturbations avec la comparaison des plans de repli. L'adresse de
-l'API se règle avec `SUPPLYCHAIN_API_URL`.
+Pour modifier l'interface (Node 22) :
+
+```bash
+cd frontend
+npm ci
+npm run dev                 # http://localhost:5173, appels relayés vers l'API sur le port 8000
+npm test                    # vitest : mise en forme, plans de repli, erreurs HTTP
+npm run build               # réécrit ui/web/ : à commiter
+```
 
 ## TP6 : le paquet
 

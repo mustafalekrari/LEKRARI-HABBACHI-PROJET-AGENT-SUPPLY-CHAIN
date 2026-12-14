@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import os
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Any, AsyncIterator
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.staticfiles import StaticFiles
 
 from api.model import ServicePlanification, load_service
 from api.rag_router import router as rag_router
@@ -127,3 +129,21 @@ def agent(payload: AgentRequest, request: Request) -> AgentResponse:
         raise _refus(erreur) from None
     except RuntimeError:
         raise HTTPException(status_code=500, detail="Le solveur n'a pas trouvé de plan.") from None
+
+
+# --- Interface React (frontend/, construite dans ui/web/) ----------------------------------------
+PAGE = Path(__file__).resolve().parents[1] / "ui" / "web"
+
+
+def monter_interface(application: FastAPI, dossier: Path = PAGE) -> bool:
+    """Sert la page React à la racine, après toutes les routes de l'API (qui restent prioritaires).
+
+    Sans page construite (npm run build jamais lancé), l'API fonctionne seule.
+    """
+    if not (dossier / "index.html").is_file():
+        return False
+    application.mount("/", StaticFiles(directory=dossier, html=True), name="interface")
+    return True
+
+
+monter_interface(app)

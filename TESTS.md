@@ -1,6 +1,6 @@
 # Démarche à suivre pour le test
 
-Ce dépôt se vérifie de deux façons, qui contrôlent les mêmes choses : `scripts/check_setup.py` parle aux humains (lignes OK, ATTENTION, ERREUR) et `pytest` parle à la machine (180 tests, repris par la CI ; les 15 tests du RAG ne tournent que si `bash lancer.sh --rag` a été fait).
+Ce dépôt se vérifie de deux façons, qui contrôlent les mêmes choses : `scripts/check_setup.py` parle aux humains (lignes OK, ATTENTION, ERREUR) et `pytest` parle à la machine (167 tests Python et 6 tests vitest, repris par la CI ; les 15 tests du RAG ne tournent que si `bash lancer.sh --rag` a été fait).
 
 Les tests tournent **hors ligne** : ils fabriquent le réseau de démonstration (`src/make_demo.py`) et l'entraînent dans un dossier temporaire, sans jamais toucher `data/` ni `models/`. Deux tests utilisent en plus les données réelles, s'ils les trouvent.
 
@@ -50,7 +50,8 @@ Objectif : `0 erreur(s), 0 avertissement(s)`. Les blocs Données et modèle pass
 | `pytest tests/test_optimiseur.py -q` | 15 passed | capacités, bilan de stock, perturbations, `A_ARBITRER` |
 | `pytest tests/test_agent.py -q` | 22 passed | compréhension, abstention, garde-fou LLM, jeu d'or |
 | `pytest tests/test_api.py tests/test_integration.py -q` | 35 passed | contrat, 422, 503, 500, démarrage réel |
-| `pytest tests/test_client.py tests/test_interface.py -q` | 18 passed | client HTTP, page Streamlit |
+| `pytest tests/test_interface.py -q` | 5 passed | page React servie par l'API, routes appelées par la page |
+| `cd frontend && npm test` | 6 passed | vitest : mise en forme, plans de repli, messages d'erreur |
 | `pytest tests/test_packaging.py -q` | 10 passed | paquet, commande `supplychain` |
 | `pytest tests/test_rag_integration.py -q` | 12 passed | routeur `/v1/rag`, relais agent → RAG (faux pipeline) |
 | `pytest tests/test_rag.py -q` | 15 passed (sinon ignorés) | kit du TP7 : vrai index, vrai modèle d'embedding, faux LLM |
@@ -63,7 +64,7 @@ ruff check .
 mypy api
 ```
 
-Résultat attendu : **179 passed, 1 skipped** sans le RAG installé, **194 passed** avec, couverture de l'API 100 %, ruff et mypy muets. Poussez, puis ouvrez l'onglet Actions sur GitHub : `.github/workflows/ci.yml` télécharge les données réelles, entraîne, évalue l'agent, rejoue les tests et installe la roue hors du dépôt.
+Résultat attendu : **166 passed, 1 skipped** sans le RAG installé, **181 passed** avec, couverture de l'API 100 %, ruff et mypy muets. Poussez, puis ouvrez l'onglet Actions sur GitHub : `.github/workflows/ci.yml` télécharge les données réelles, entraîne, évalue l'agent, rejoue les tests et installe la roue hors du dépôt.
 
 ## Étape 6. Refaire le test sur un clone frais
 

@@ -35,3 +35,6 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 .hypothesis/
+
+# Interface React : dépendances Node (la page construite ui/web/ est versionnée)
+frontend/node_modules/

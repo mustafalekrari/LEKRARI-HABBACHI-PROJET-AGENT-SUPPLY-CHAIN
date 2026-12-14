@@ -41,7 +41,6 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-ui = ["streamlit>=1.39,<1.40", "httpx>=0.27,<0.28"]
 rag = ["openai>=1.40", "python-dotenv>=1.0", "sentence-transformers>=3.0", "chromadb>=0.5"]
 
 [project.scripts]
@@ -49,6 +48,9 @@ supplychain = "supplychain_app.cli:main"
 
 [tool.setuptools]
 packages = ["supplychain_app", "api", "ui", "rag", "llm"]   # ni les tests, ni les données, ni le modèle
+
+[tool.setuptools.package-data]
+ui = ["web/*.html", "web/assets/*"]   # la page React construite (npm run build)
 
 [tool.setuptools.dynamic]
 version = { attr = "supplychain_app.__version__" }

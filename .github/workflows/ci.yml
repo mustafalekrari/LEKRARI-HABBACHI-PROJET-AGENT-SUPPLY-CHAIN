@@ -8,13 +8,22 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - name: Interface React (vitest, build, page versionnée à jour)
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test
+          npm run build
+          git diff --exit-code -- ../ui/web || (echo "ui/web/ n'est pas à jour : cd frontend && npm run build, puis commitez" && exit 1)
       - name: Install application and development tools
         run: |
           python -m venv .venv
           . .venv/bin/activate
           pip install "pandas==2.2.*" "numpy==2.1.*" "scikit-learn==1.5.*" "joblib==1.4.*" "pulp==2.9.*"
           pip install "fastapi==0.115.*" "uvicorn[standard]==0.30.*"
-          pip install "pydantic==2.9.*" "httpx==0.27.*" "streamlit==1.39.*"
+          pip install "pydantic==2.9.*" "httpx==0.27.*"
           pip install -r requirements-dev.txt
       - name: Download real data (SupplyGraph) and train
         run: . .venv/bin/activate && python src/download_data.py && python src/train.py
@@ -33,3 +42,4 @@ jobs:
           cd /tmp && SUPPLYCHAIN_MODELE="$GITHUB_WORKSPACE/models/prevision.joblib" \
             SUPPLYCHAIN_DONNEES="$GITHUB_WORKSPACE/data/supplygraph" \
             /tmp/roue/bin/supplychain demander "Le fournisseur du groupe S a 2 semaines de retard"
+          ls /tmp/roue/lib/python3.11/site-packages/ui/web/index.html

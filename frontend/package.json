@@ -1,0 +1,26 @@
+{
+  "name": "supplychain-agent-interface",
+  "private": true,
+  "version": "0.8.0",
+  "type": "module",
+  "description": "Interface React de l'agent de planification supply chain (cliente de l'API FastAPI)",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "5.9",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  }
+}

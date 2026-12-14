@@ -1,9 +1,9 @@
 #!/usr/bin/env python
 """Lance tout le projet en une seule commande.
 
-  python lancer.py              données → modèle → API → interface (navigateur)
+  python lancer.py              données → modèle → API et interface React (navigateur)
   python lancer.py --verifier   mêmes étapes, puis tests, ruff, mypy, sans lancer les serveurs
-  python lancer.py --sans-ui    données → modèle → API seule
+  python lancer.py --sans-ui    données → modèle → API, sans ouvrir le navigateur
   python lancer.py --rag        en plus : corpus du projet et index du RAG (TP7) avant l'API
 
 Chaque étape n'est faite que si elle manque : un second lancement démarre en quelques secondes.
@@ -13,7 +13,6 @@ virtuel et installent les dépendances, puis appellent ce fichier.
 from __future__ import annotations
 
 import argparse
-import os
 import subprocess
 import sys
 import time
@@ -25,7 +24,8 @@ RACINE = Path(__file__).resolve().parent
 DONNEES = RACINE / "data" / "supplygraph" / "Sales Order.csv"
 MODELE = RACINE / "models" / "prevision.joblib"
 INDEX_RAG = RACINE / "data" / "chroma"
-PORT_API, PORT_UI = 8000, 8501
+PORT_API = 8000
+PAGE = RACINE / "ui" / "web" / "index.html"
 
 
 def etape(numero: int, titre: str) -> None:
@@ -94,17 +94,11 @@ def servir(avec_ui: bool) -> int:
             return 1
         print("  API prête")
         if avec_ui:
-            etape(4, f"Interface Streamlit sur http://localhost:{PORT_UI}")
-            env = {**os.environ, "SUPPLYCHAIN_API_URL": url_api}
-            processus.append(
-                subprocess.Popen(
-                    [sys.executable, "-m", "streamlit", "run", "ui/app.py",
-                     "--server.port", str(PORT_UI), "--server.headless", "true"],
-                    cwd=RACINE, env=env,
-                )
-            )
-            time.sleep(3)
-            webbrowser.open(f"http://localhost:{PORT_UI}")
+            etape(4, f"Interface React sur {url_api}")
+            if PAGE.is_file():
+                webbrowser.open(url_api)
+            else:
+                print("  page non construite : cd frontend && npm ci && npm run build")
         print("\nTout tourne. Ctrl+C pour arrêter.", flush=True)
         while all(p.poll() is None for p in processus):
             time.sleep(1)
@@ -133,7 +127,7 @@ def verifier() -> int:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--verifier", action="store_true", help="tests et qualité au lieu des serveurs")
-    parser.add_argument("--sans-ui", action="store_true", help="lancer l'API seule")
+    parser.add_argument("--sans-ui", action="store_true", help="ne pas ouvrir le navigateur")
     parser.add_argument("--reentrainer", action="store_true", help="réentraîner même si le modèle existe")
     parser.add_argument("--rag", action="store_true", help="préparer le corpus et l'index du RAG (TP7)")
     args = parser.parse_args(argv)

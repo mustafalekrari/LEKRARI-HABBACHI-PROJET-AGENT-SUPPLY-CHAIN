@@ -6,13 +6,11 @@
   supplychain plan --horizon 4
   supplychain scenario greve --cible 1915 --duree 2
   supplychain serve [--host 127.0.0.1] [--port 8000]
-  supplychain ui
+  supplychain ui                    (API + interface React dans le navigateur)
 """
 import argparse
 import json
-import subprocess
 import sys
-from pathlib import Path
 from typing import Any
 
 from supplychain_app import __version__
@@ -71,13 +69,13 @@ def _servir(args: argparse.Namespace) -> int:
 
 
 def _interface(args: argparse.Namespace) -> int:
-    try:
-        import streamlit  # noqa: F401
-    except ImportError:
-        print('Streamlit absent : pip install "supplychain-agent[ui]"', file=sys.stderr)
-        return 1
-    page = Path(__file__).resolve().parents[1] / "ui" / "app.py"
-    return subprocess.call([sys.executable, "-m", "streamlit", "run", str(page)])
+    """La page React est servie par l'API : on lance l'API et on ouvre le navigateur."""
+    import threading
+    import webbrowser
+
+    url = f"http://{args.host}:{args.port}"
+    threading.Timer(2.0, webbrowser.open, args=(url,)).start()
+    return _servir(args)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -113,7 +111,9 @@ def main(argv: list[str] | None = None) -> int:
     servir.add_argument("--port", type=int, default=8000)
     servir.set_defaults(fonction=_servir)
 
-    interface = commandes.add_parser("ui", help="lance la page Streamlit (l'API doit tourner)")
+    interface = commandes.add_parser("ui", help="lance l'API et ouvre l'interface React")
+    interface.add_argument("--host", default="127.0.0.1")
+    interface.add_argument("--port", type=int, default=8000)
     interface.set_defaults(fonction=_interface)
 
     args = parser.parse_args(argv)
