@@ -1,0 +1,35 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  quality-and-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Install application and development tools
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          pip install "pandas==2.2.*" "numpy==2.1.*" "scikit-learn==1.5.*" "joblib==1.4.*" "pulp==2.9.*"
+          pip install "fastapi==0.115.*" "uvicorn[standard]==0.30.*"
+          pip install "pydantic==2.9.*" "httpx==0.27.*" "streamlit==1.39.*"
+          pip install -r requirements-dev.txt
+      - name: Download real data (SupplyGraph) and train
+        run: . .venv/bin/activate && python src/download_data.py && python src/train.py
+      - name: Agent on the golden questions
+        run: . .venv/bin/activate && python src/evaluate.py
+      - name: Ruff
+        run: . .venv/bin/activate && ruff check .
+      - name: Mypy
+        run: . .venv/bin/activate && mypy api
+      - name: Tests and API coverage
+        run: . .venv/bin/activate && pytest -q --cov=api --cov-report=term-missing --cov-fail-under=95
+      - name: Roue installée hors du dépôt (TP6)
+        run: |
+          . .venv/bin/activate && python -m build --wheel
+          python -m venv /tmp/roue && /tmp/roue/bin/pip install dist/*.whl
+          cd /tmp && SUPPLYCHAIN_MODELE="$GITHUB_WORKSPACE/models/prevision.joblib" \
+            SUPPLYCHAIN_DONNEES="$GITHUB_WORKSPACE/data/supplygraph" \
+            /tmp/roue/bin/supplychain demander "Le fournisseur du groupe S a 2 semaines de retard"
