@@ -1,0 +1,7 @@
+pytest-cov==6.*
+hypothesis==6.*
+ruff==0.9.*
+mypy==1.13.*
+pre-commit==4.*
+# TP6 : construire la roue
+build==1.2.2.post1
