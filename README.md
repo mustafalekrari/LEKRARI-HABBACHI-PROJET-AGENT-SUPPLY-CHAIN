@@ -11,19 +11,33 @@ proposition, validée par un planificateur en réunion S&OP.
 
 ## Lancer le projet en une commande
 
+Sur un ordinateur neuf, une seule ligne télécharge le dépôt et lance tout (Python 3.11
+installé automatiquement s'il manque, dépendances, données réelles, modèle, API, interface) :
+
+**macOS / Linux** (Terminal) :
+
 ```bash
-git clone https://github.com/mustafalekrari/LEKRARI-HABBACHI-PROJET-AGENT-SUPPLY-CHAIN.git
-cd LEKRARI-HABBACHI-PROJET-AGENT-SUPPLY-CHAIN
-bash lancer.sh                                        # macOS, Linux
-powershell -ExecutionPolicy Bypass -File lancer.ps1   # Windows
+curl -fsSL https://raw.githubusercontent.com/mustafalekrari/LEKRARI-HABBACHI-PROJET-AGENT-SUPPLY-CHAIN/main/demarrer.sh | bash
 ```
 
-Le script crée `.venv`, installe les dépendances, télécharge les données réelles,
-entraîne le modèle, démarre l'API (http://127.0.0.1:8000/docs) puis ouvre l'interface
-(http://localhost:8501). Seul prérequis : Python 3.11 et une connexion Internet au premier
-lancement. `bash lancer.sh --verifier` rejoue à la place les tests, ruff et mypy.
-`bash lancer.sh --rag` ajoute le RAG local du TP7 (PyTorch CPU, modèle d'embedding, Ollama
-et `qwen2.5:3b`, environ 4 Go la première fois).
+**Windows** (PowerShell) :
+
+```powershell
+irm https://raw.githubusercontent.com/mustafalekrari/LEKRARI-HABBACHI-PROJET-AGENT-SUPPLY-CHAIN/main/demarrer.ps1 | iex
+```
+
+Au bout de quelques minutes la première fois (quelques secondes ensuite), l'interface
+s'ouvre dans le navigateur sur http://localhost:8501 ; l'API et sa documentation sont sur
+http://127.0.0.1:8000/docs. Ctrl+C arrête tout. Seul prérequis : une connexion Internet.
+
+| Pour… | macOS / Linux | Windows |
+| --- | --- | --- |
+| Vérifier (tests, ruff, mypy) au lieu de lancer | `curl -fsSL …/demarrer.sh \| bash -s -- --verifier` | `$env:SUPPLYCHAIN_OPTIONS="--verifier"` puis la ligne ci-dessus |
+| Ajouter le RAG local du TP7 | `curl -fsSL …/demarrer.sh \| bash -s -- --rag` | `$env:SUPPLYCHAIN_OPTIONS="--rag"` puis la ligne ci-dessus |
+| Relancer depuis un dépôt déjà cloné | `bash lancer.sh` | `powershell -ExecutionPolicy Bypass -File lancer.ps1` |
+
+Le dépôt est placé dans `~/LEKRARI-HABBACHI-PROJET-AGENT-SUPPLY-CHAIN`. Le RAG du TP7
+demande en plus Ollama (https://ollama.com/download) et environ 4 Go de téléchargements.
 
 ## Livrables
 
@@ -72,7 +86,8 @@ La démarche complète de test, étape par étape, est dans `TESTS.md`.
 ```text
 supplychain-agent/
 ├── README.md
-├── lancer.sh / lancer.ps1 / lancer.py   # lancement en une commande
+├── demarrer.sh / demarrer.ps1          # une ligne sur un ordinateur neuf (télécharge et lance)
+├── lancer.sh / lancer.ps1 / lancer.py   # lancement depuis le dépôt cloné
 ├── compte_rendu_*.pdf # comptes rendus des TP1 à TP6
 ├── TESTS.md           # démarche à suivre pour le test
 ├── CHANGELOG.md       # une version par TP
