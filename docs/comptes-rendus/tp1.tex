@@ -1,0 +1,73 @@
+\newcommand{\TPtitre}{TP1 : cadrage et environnement}
+\input{commun}
+\title{\textbf{Compte rendu du TP1}\\[4pt]\large Cadrage de l'agent de planification de la chaîne d'approvisionnement et préparation de l'environnement}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}
+Ce compte rendu présente le cadrage du sujet n°30, un agent de planification de la chaîne d'approvisionnement, et la mise en place du dépôt du binôme. Le besoin, l'utilisateur, l'approche retenue et ses risques sont décrits dans une fiche vérifiée automatiquement. L'environnement Python 3.11 s'installe et se vérifie en une seule commande, \code{bash lancer.sh}, et le diagnostic \code{scripts/check\_setup.py} contrôle versions, structure, Git, fiches, données et modèle.
+\end{abstract}
+
+\section{Contexte et objectif}
+Un groupe industriel multi-usines doit relier ses prévisions commerciales, les capacités de ses usines, ses stocks et ses approvisionnements pour décider quoi produire, où et quand. Quand une perturbation survient (fournisseur en retard, grève, hausse soudaine de la demande), le planificateur doit comparer rapidement plusieurs plans de repli et en expliquer le coût, le niveau de service et le risque.
+
+Le TP1 fixe le cadre : ce que l'application doit faire, pour qui, avec quelle approche et avec quels garde-fous, puis un dépôt GitHub propre où les deux membres travaillent.
+
+\section{Fiche de cadrage du sujet n°30}
+
+\begin{table}[h]\centering
+\caption{Synthèse de \code{docs/cadrage/cas4-agent-supply-chain.md}.}
+\begin{tabular}{L{4.2cm}L{10.3cm}}\toprule
+Rubrique & Contenu \\\midrule
+Besoin & Plan d'approvisionnement et de production multi-sites cohérent ; plans de repli chiffrés en cas de perturbation. \\
+Utilisateur final & Planificateurs supply chain et responsable S\&OP. \\
+Approche retenue & Machine learning pour la prévision, programme linéaire pour le plan ; le langage sert seulement à expliquer. \\
+Justification & (a) historique réel disponible ; (b) chiffres vérifiables, issus d'un solveur sous contraintes ; (c) coût par requête quasi nul ; (d) erreur coûteuse, donc validation humaine. \\
+Métrique & WAPE $\leq$ 25\,\% à 4 semaines et meilleure que la prévision naïve ; service $\geq$ 95\,\% ; 100\,\% des plans dans les capacités. \\
+Validation humaine & Le plan est une proposition validée en réunion S\&OP avant l'ERP. \\
+Risques & Données fournisseurs confidentielles ; le LLM ne doit jamais inventer de chiffre ; la simulation de grève ne sert pas à surveiller les salariés. \\\bottomrule
+\end{tabular}\end{table}
+
+Le seuil de WAPE était de 20\,\% dans la première version de la fiche. Il a été relevé à 25\,\% au TP2, après mesure sur les données réelles, avec une condition supplémentaire : battre la prévision naïve. Ce changement est documenté plutôt que masqué.
+
+\section{Approches écartées}
+\begin{itemize}
+\item \textbf{Modèle génératif seul} : il produirait des plans chiffrés impossibles à vérifier.
+\item \textbf{RAG} : la réponse vient de calculs, pas de documents à retrouver.
+\item \textbf{Règles métier seules} : insuffisantes pour prévoir une demande incertaine et arbitrer entre usines.
+\end{itemize}
+
+\section{Structure du dépôt}
+Le dépôt reprend la structure du fil rouge du module, avec un dossier par responsabilité : \code{data/}, \code{models/}, \code{src/} (pipeline), \code{supplychain\_app/} (le paquet), \code{api/}, \code{ui/}, \code{tests/}, \code{scripts/} et \code{docs/}. Le \code{.gitignore} exclut l'environnement virtuel, les secrets, les données brutes et le modèle entraîné ; seuls \code{models/metrics.json} et le jeu d'or \code{data/questions\_or.csv} sont versionnés.
+
+\section{L'environnement en une commande}
+Le script \code{lancer.sh} (macOS, Linux) et son équivalent \code{lancer.ps1} (Windows) créent \code{.venv}, installent les dépendances figées, téléchargent les données, entraînent le modèle puis lancent l'API et l'interface. L'option \code{--verifier} remplace le lancement des serveurs par les tests, ruff et mypy.
+
+\begin{lstlisting}
+bash lancer.sh              # tout, jusqu'au navigateur
+bash lancer.sh --verifier   # tout, puis tests et qualité
+\end{lstlisting}
+
+\begin{table}[h]\centering
+\caption{Contrôles du TP1 sur un clone frais (Python 3.11.18).}
+\begin{tabular}{lr}\toprule
+Contrôle & Résultat \\\midrule
+\code{tests/test\_cadrage.py} & 12 tests réussis \\
+\code{tests/test\_environment.py} & 31 tests réussis \\
+\code{scripts/check\_setup.py} & 0 erreur, 1 avertissement (un seul auteur) \\\bottomrule
+\end{tabular}\end{table}
+
+L'avertissement restant disparaît quand le second membre pousse son premier commit : \code{tests/test\_git\_history.py} exige deux auteurs distincts.
+
+\section{Limites}
+La fiche décrit une cible industrielle ; les données disponibles pour le cours ne contiennent ni coûts ni fournisseurs. Ces éléments seront modélisés par des hypothèses explicites, ce que la fiche signale dans sa rubrique Données.
+
+\section{Contribution et reproduction}
+Mustapha LEKRARI (membre A) a initialisé le dépôt, la structure, les scripts de lancement et la fiche du sujet n°30 ; Yazid HABBACHI (membre B) a relu la fiche, en particulier les métriques et les risques, et vérifie l'installation sur son poste.
+
+\begin{lstlisting}
+git clone https://github.com/mustafalekrari/LEKRARI-HABBACHI-PROJET-AGENT-SUPPLY-CHAIN.git
+cd LEKRARI-HABBACHI-PROJET-AGENT-SUPPLY-CHAIN
+bash lancer.sh --verifier
+\end{lstlisting}
+\end{document}

@@ -1,0 +1,30 @@
+% Préambule commun aux comptes rendus du binôme LEKRARI / HABBACHI
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\tablename}{Table}
+\renewcommand{\figurename}{Figure}
+\renewcommand{\abstractname}{Résumé}
+\renewcommand{\contentsname}{Sommaire}
+\setlist{itemsep=2pt,topsep=4pt}
+\lstset{basicstyle=\ttfamily\small,backgroundcolor=\color{black!4},frame=single,rulecolor=\color{black!15},
+  columns=fullflexible,breaklines=true,literate={é}{{\'e}}1{è}{{\`e}}1{à}{{\`a}}1{ê}{{\^e}}1{ç}{{\c{c}}}1{É}{{\'E}}1{ô}{{\^o}}1{î}{{\^i}}1{û}{{\^u}}1{×}{{$\times$}}1}
+\newcommand{\code}[1]{\texttt{#1}}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small\TPtitre}\rhead{\small Yazid HABBACHI et Mustapha LEKRARI}
+\cfoot{\small\thepage/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\author{Yazid HABBACHI\\et Mustapha LEKRARI}
+\date{14 décembre 2026}

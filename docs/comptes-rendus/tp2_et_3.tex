@@ -1,0 +1,73 @@
+\newcommand{\TPtitre}{TP2 et TP3 : modèle, optimiseur et API}
+\input{commun}
+\title{\textbf{Compte rendu des TP2 et TP3}\\[4pt]\large Prévision sur données réelles, plan multi-usines, scénarios de perturbation et API}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}
+Le TP2 entraîne la prévision hebdomadaire de la demande sur les données réelles SupplyGraph (40 produits, 25 usines, 31 semaines). Cinq prévisionnistes sont comparés sur un découpage temporel ; la moyenne mobile 8 semaines est retenue avec une WAPE de test de 0,204, contre 0,263 pour la prévision naïve. Le TP3 ajoute un programme linéaire multi-usines (PuLP, CBC), trois perturbations, quatre plans de repli, un agent qui explique les chiffres et une API FastAPI. Un retard total du fournisseur du groupe S fait tomber le service à 84,6\,\% ; le fournisseur secondaire le ramène à 100\,\% pour un coût de 697\,128 au lieu de 1\,323\,128.
+\end{abstract}
+
+\section{Les données réelles}
+SupplyGraph (Wasi, Islam et Akib, AAAI 2024) provient de la base de planification d'une grande entreprise FMCG du Bangladesh. Le script \code{src/download\_data.py} télécharge quatre fichiers du dépôt public : usines autorisées par produit, groupes de produits, commandes et production journalières du 01/01/2023 au 09/08/2023.
+
+Les ventes sont agrégées par semaine se terminant le dimanche ; la première et la dernière semaine, incomplètes, sont retirées. Une colonne dupliquée (\code{POP001L12P.1}) est additionnée au même produit. Il reste 31 semaines complètes.
+
+\section{Le modèle de prévision (TP2)}
+Le découpage est temporel : 23 semaines pour l'apprentissage, 4 pour choisir le modèle, 4 pour le test, mesuré une seule fois. Chaque prévisionniste prévoit la semaine suivante à partir des retards 1 à 4 et des moyennes mobiles 4 et 8 semaines ; l'horizon de plusieurs semaines s'obtient par réinjection.
+
+\begin{table}[h]\centering
+\caption{Sélection sur la fenêtre de validation (WAPE, plus bas = meilleur).}
+\begin{tabular}{lr}\toprule
+Prévisionniste & WAPE validation \\\midrule
+Moyenne mobile 8 semaines (retenu) & \textbf{0,460} \\
+Ridge relative (scikit-learn) & 0,480 \\
+Moyenne mobile 4 semaines & 0,486 \\
+Gradient boosting (scikit-learn) & 0,577 \\
+Naïf (semaine précédente) & 0,630 \\\bottomrule
+\end{tabular}\end{table}
+
+Sur le test, la WAPE du modèle retenu est de \textbf{0,204} (naïf : 0,263, seuil : 0,25). La validation est plus difficile que le test car elle contient une semaine de fin juin où les commandes tombent à 64\,935 unités, soit environ le quart d'une semaine normale. Avec 31 semaines, les modèles appris ne dépassent pas un lissage : la sélection sur validation l'établit honnêtement, et le cadre choisira un modèle appris dès que l'historique sera plus long.
+
+\section{Le moteur de planification (TP3)}
+Le programme linéaire de \code{supplychain\_app/optimiseur.py} décide, semaine par semaine, la production de chaque produit dans chacune de ses usines autorisées, les stocks, les retards et les achats de matière. Il minimise production, stockage, pénalités de retard et surcoûts de repli, sous quatre familles de contraintes : bilan de stock, capacité des usines, usines autorisées (réelles) et approvisionnement par groupe de produits.
+
+SupplyGraph ne publie ni coûts, ni fournisseurs, ni capacités. Ils sont déduits de l'historique : capacité d'une usine égale à 110\,\% du troisième quartile de sa charge hebdomadaire, un fournisseur principal par groupe dimensionné sur 110\,\% du besoin maximal, un secondaire à 40\,\% de cette capacité et 0,15 de surcoût, des heures supplémentaires à +20\,\% de capacité et 0,30 de surcoût. Toutes ces hypothèses sont regroupées dans la classe \code{Parametres}.
+
+\begin{table}[h]\centering
+\caption{Plans calculés sur les données réelles, horizon 4 semaines.}
+\begin{tabular}{L{5.6cm}L{4.2cm}L{4.4cm}}\toprule
+Situation & Sans action & Plan recommandé \\\midrule
+Référence & coût 678\,037, service 100\,\% & -- \\
+Fournisseur du groupe S absent 2 semaines & 1\,323\,128, service 84,6\,\% & secondaire : 697\,128, 100\,\% \\
+Grève à l'usine 1915 (la plus chargée) 2 semaines & 679\,036, service 100\,\% & attendre \\
+Demande $\times$ 2 sur 2 semaines & 1\,264\,081, service 98,7\,\% & heures sup. : 1\,178\,511, 100\,\% \\\bottomrule
+\end{tabular}\end{table}
+
+La grève est absorbée parce que la plupart des produits sont autorisés dans 7 à 13 usines : la redondance du réseau coûte 999 de plus sans perte de service. La recommandation est le plan le moins cher qui atteint 95\,\% de service ; si aucun ne l'atteint, elle vaut \code{A\_ARBITRER} et la décision revient à la réunion S\&OP.
+
+\section{L'agent et l'API}
+L'agent reconnaît l'intention de la question (prévision, plan, scénario), en extrait l'usine, le groupe, le produit, la durée et l'intensité, appelle les outils et rédige la réponse à partir de leurs résultats. Hors périmètre, il répond \code{INDETERMINE}. Un LLM compatible OpenAI peut reformuler le texte, mais sa version est rejetée si elle contient un nombre absent des calculs.
+
+L'API expose \code{/health}, \code{/reseau}, \code{/prevision}, \code{/plan}, \code{/scenario} et \code{/agent}. Les entrées invalides donnent 422, l'absence de données ou de modèle 503 avec la commande à lancer, et un échec du solveur 500 sans détail interne.
+
+\section{Réponses aux questions}
+\begin{enumerate}
+\item \textbf{Pourquoi un découpage temporel ?} Un découpage aléatoire utiliserait des semaines futures pour prévoir le passé et surestimerait la qualité du modèle.
+\item \textbf{Pourquoi le LLM ne calcule-t-il rien ?} Les chiffres d'un plan doivent être traçables jusqu'au solveur ; un modèle de langage peut produire un nombre plausible et faux.
+\item \textbf{Que se passe-t-il quand aucun plan ne suffit ?} L'agent ne force pas de choix : il renvoie \code{A\_ARBITRER} avec le meilleur taux de service atteignable.
+\end{enumerate}
+
+\section{Limites et améliorations}
+Les coûts et capacités sont des hypothèses ; avec des données ERP réelles, il suffirait de remplir \code{Parametres}. Le modèle ne connaît pas les fêtes ni les promotions : un calendrier des événements améliorerait la prévision. Le plan est linéaire et continu ; des lots minimaux de production demanderaient des variables entières.
+
+\section{Contribution et reproduction}
+Yazid HABBACHI (membre B) a réalisé le téléchargement des données, la comparaison des prévisionnistes et l'évaluation ; Mustapha LEKRARI (membre A) a réalisé l'optimiseur, les scénarios, l'agent et l'API.
+
+\begin{lstlisting}
+python src/download_data.py
+python src/train.py
+python src/evaluate.py
+uvicorn api.main:app --reload
+\end{lstlisting}
+\end{document}

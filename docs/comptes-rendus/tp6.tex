@@ -1,0 +1,70 @@
+\newcommand{\TPtitre}{TP6 : packager l'application}
+\input{commun}
+\title{\textbf{Compte rendu du TP6}\\[4pt]\large Le paquet supplychain-agent et sa commande}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}
+Le TP6 transforme le dépôt en paquet installable \code{supplychain-agent} 0.6.0. La roue contient seulement \code{supplychain\_app}, \code{api} et \code{ui} ; elle installe seule ses dépendances, dont PuLP et son solveur CBC, et fournit la commande \code{supplychain}. Installée hors du dépôt dans un environnement neuf, elle répond à une question de l'agent dès que deux variables lui indiquent le modèle et les données.
+\end{abstract}
+
+\section{Ce qui va dans la roue}
+\code{pyproject.toml} déclare le paquet, ses dépendances et la commande. La version est écrite à un seul endroit, \code{supplychain\_app/\_\_init\_\_.py}, et lue par setuptools. Les tests, les données et le modèle ne sont pas dans la roue : ils sont régénérables par \code{src/download\_data.py} et \code{src/train.py}.
+
+\begin{table}[h]\centering
+\caption{Sous-commandes de \code{supplychain}.}
+\begin{tabular}{ll}\toprule
+Commande & Rôle \\\midrule
+\code{supplychain --version} & version du paquet \\
+\code{supplychain demander "..."} & question à l'agent, sans serveur \\
+\code{supplychain prevoir PRODUIT} & prévision d'un produit (JSON) \\
+\code{supplychain plan} & indicateurs du plan (JSON) \\
+\code{supplychain scenario TYPE --cible ...} & plans de repli (JSON) \\
+\code{supplychain serve} / \code{ui} & API / page Streamlit \\\bottomrule
+\end{tabular}\end{table}
+
+\section{Un seul raccord pour l'API et la commande}
+La commande appelle \code{api.model.load\_service()}, comme l'API à son démarrage. Une question posée en ligne de commande donne donc exactement la réponse de \code{/agent}. Aucun fichier de \code{api/} ne modifie \code{sys.path}, ce que vérifie \code{tests/test\_packaging.py}.
+
+\section{La roue hors du dépôt}
+
+\begin{lstlisting}
+python -m build --wheel
+python -m venv /tmp/roue && /tmp/roue/bin/pip install dist/*.whl
+cd /tmp
+export SUPPLYCHAIN_MODELE=.../models/prevision.joblib
+export SUPPLYCHAIN_DONNEES=.../data/supplygraph
+supplychain --version
+supplychain demander "Pic de demande de 100 % pendant 2 semaines"
+\end{lstlisting}
+
+La commande affiche \code{supplychain-agent 0.6.0}, puis recommande d'ouvrir des heures supplémentaires : 1\,178\,511 pour 100\,\% de service, contre 1\,264\,081 et 98,7\,\% sans action. La CI rejoue cette installation à chaque push.
+
+\section{Le lancement en une commande}
+Au-delà du paquet, \code{lancer.sh} et \code{lancer.ps1} préparent tout depuis un clone frais : environnement virtuel, dépendances, données, modèle, API puis interface. Une marque dans \code{.venv} évite de réinstaller tant que les fichiers \code{requirements} n'ont pas changé.
+
+\section{Réponses aux questions}
+\begin{enumerate}
+\item \textbf{Pourquoi ni le modèle ni les données dans la roue ?} Ce sont des artefacts régénérables, et le modèle ne se relit qu'avec la version de scikit-learn qui l'a produit.
+\item \textbf{Comment le paquet les trouve-t-il ?} Par \code{SUPPLYCHAIN\_MODELE} et \code{SUPPLYCHAIN\_DONNEES}, sinon dans \code{models/} et \code{data/supplygraph/} à la racine du dépôt.
+\item \textbf{Pourquoi épingler scikit-learn ?} \code{>=1.5,<1.6} garantit que joblib relit le modèle sauvegardé ; PuLP est épinglé pour garder le même solveur CBC.
+\end{enumerate}
+
+\section{Contrôles}
+\begin{table}[h]\centering
+\caption{Contrôles du TP6.}
+\begin{tabular}{lr}\toprule
+Contrôle & Résultat \\\midrule
+\code{tests/test\_packaging.py} & 10 tests réussis \\
+Roue installée hors du dépôt & réponse de l'agent \\
+Suite complète & 167 tests \\\bottomrule
+\end{tabular}\end{table}
+
+\section{Contribution et reproduction}
+Mustapha LEKRARI (membre A) a réalisé le paquet, la commande, la CI et les scripts de lancement ; Yazid HABBACHI (membre B) a vérifié l'installation de la roue sur son poste.
+
+\begin{lstlisting}
+pip install -e .
+supplychain demander "Grève à l'usine 1915 pendant 2 semaines"
+\end{lstlisting}
+\end{document}

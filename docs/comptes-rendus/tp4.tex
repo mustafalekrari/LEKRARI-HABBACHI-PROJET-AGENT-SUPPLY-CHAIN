@@ -1,0 +1,70 @@
+\newcommand{\TPtitre}{TP4 : tests approfondis et qualité}
+\input{commun}
+\title{\textbf{Compte rendu du TP4}\\[4pt]\large Tests approfondis, abstention et qualité du code}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}
+Le TP4 protège le contrat de l'API et rend visibles les situations où le système ne doit pas décider seul. L'agent s'abstient (\code{INDETERMINE}) hors périmètre, les scénarios rendent la main au planificateur (\code{A\_ARBITRER}) quand aucun plan n'atteint 95\,\% de service, et toute reformulation par un LLM est rejetée si elle invente un nombre. Le jeu d'or de 18 questions est compris à 100\,\%, la couverture de l'API atteint 100\,\%, ruff et mypy strict ne signalent rien.
+\end{abstract}
+
+\section{Contexte et objectif}
+Après le TP3, l'application calcule des plans et répond aux questions. Le TP4 vérifie qu'elle reste fiable quand l'entrée est mauvaise, quand la question sort du périmètre, quand le solveur échoue ou quand le réseau ne peut pas absorber une perturbation.
+
+\section{Le contrat de l'API}
+Les schémas Pydantic interdisent les champs inconnus et bornent chaque paramètre : horizon de 1 à 12 semaines, durée de 1 à 12, intensité dans $]0 ; 3]$, question de 1 à 500 caractères et non composée d'espaces. Un produit, une usine ou un groupe inconnu donne un 422 dont le message nomme l'élément fautif.
+
+\begin{table}[h]\centering
+\caption{Réponses de l'API selon la situation.}
+\begin{tabular}{L{7cm}L{6cm}}\toprule
+Situation & Réponse \\\midrule
+Entrée hors contrat ou élément inconnu & 422, message explicite \\
+Données ou modèle absents & 503, commande à lancer \\
+Échec du solveur & 500, sans détail interne \\
+Question hors périmètre & 200, intention \code{INDETERMINE} \\
+Aucun plan à 95\,\% de service & 200, recommandation \code{A\_ARBITRER} \\\bottomrule
+\end{tabular}\end{table}
+
+\section{Tests de propriétés}
+Hypothesis envoie à \code{/agent} 25 questions aléatoires par exécution, y compris des caractères de contrôle et des alphabets variés. La propriété vérifiée est simple : la réponse est toujours 200 ou 422, jamais 500, et l'intention appartient au contrat.
+
+\section{Le jeu d'or}
+\code{data/questions\_or.csv} contient 18 questions types : trois prévisions, deux plans, trois grèves, trois retards fournisseurs, quatre pics de demande et trois questions hors sujet. \code{python src/evaluate.py} compare l'intention, la perturbation et la cible reconnues aux valeurs attendues : 18 sur 18.
+
+Ce jeu a été écrit en même temps que l'agent. Il protège contre les régressions mais ne mesure pas la robustesse face à des formulations nouvelles ; il devra être enrichi par des questions de vrais planificateurs.
+
+\section{Le garde-fou sur le LLM}
+La reformulation est facultative. Quand elle est active, l'ensemble des nombres de la version reformulée doit être inclus dans celui de la réponse calculée ; sinon la version calculée est conservée. Les tests simulent un LLM qui respecte les chiffres, un LLM qui en invente et un LLM injoignable.
+
+\section{Qualité statique et intégration continue}
+
+\begin{table}[h]\centering
+\caption{Contrôles sur l'ensemble du dépôt après le TP4.}
+\begin{tabular}{lr}\toprule
+Contrôle & Résultat \\\midrule
+Suite complète & 167 tests (166 réussis avant le commit du membre B) \\
+Couverture du paquet \code{api/} & 100\,\% \\
+Ruff & aucune remarque \\
+mypy strict sur \code{api/} et ses imports & aucune erreur \\
+Jeu d'or & 18/18 \\\bottomrule
+\end{tabular}\end{table}
+
+Le seul test rouge avant le commit du membre B est \code{test\_each\_member\_has\_committed}, qui exige deux auteurs. La CI GitHub Actions télécharge les données réelles, entraîne, évalue l'agent, puis rejoue ruff, mypy et les tests avec le seuil de couverture de 95\,\%. Ruff et mypy sont aussi installés dans le crochet pre-commit.
+
+\section{Réponses aux questions}
+\begin{enumerate}
+\item \textbf{Pourquoi s'abstenir ?} Une réponse inventée à une question hors sujet serait prise pour une analyse ; \code{INDETERMINE} dit clairement que l'outil ne sait pas.
+\item \textbf{Pourquoi le jeu d'or ne sert-il pas à régler l'agent ?} Il deviendrait un jeu d'entraînement et ne mesurerait plus rien.
+\item \textbf{Pourquoi un 500 sans détail ?} Le détail d'un échec du solveur appartient aux journaux du serveur, pas au client.
+\end{enumerate}
+
+\section{Contribution et reproduction}
+Mustapha LEKRARI (membre A) a écrit les tests de l'API, de l'intégration et du garde-fou ; Yazid HABBACHI (membre B) a écrit le jeu d'or et les tests des données et du modèle.
+
+\begin{lstlisting}
+python -m pytest -q --cov=api --cov-report=term-missing --cov-fail-under=95
+ruff check .
+mypy api
+python src/evaluate.py
+\end{lstlisting}
+\end{document}

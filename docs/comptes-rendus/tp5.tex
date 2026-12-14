@@ -1,0 +1,69 @@
+\newcommand{\TPtitre}{TP5 : interface Streamlit}
+\input{commun}
+\title{\textbf{Compte rendu du TP5}\\[4pt]\large Interface Streamlit cliente de l'API de planification}
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\begin{abstract}
+Le TP5 fournit au planificateur une page Streamlit à quatre onglets : une question libre à l'agent, les prévisions d'un produit, le plan de production et la comparaison des plans de repli face à une perturbation. La page ne charge ni le modèle ni l'optimiseur : elle passe par \code{ui/client.py}, qui traduit chaque réponse HTTP en résultat ou en message compréhensible. Les 18 tests du client et de la page passent contre la vraie API de démonstration.
+\end{abstract}
+
+\section{Architecture}
+L'application tourne en deux processus : l'API FastAPI sur le port 8000 et la page sur le port 8501. \code{lancer.py} démarre les deux, attend que \code{/health} réponde, ouvre le navigateur et arrête proprement les deux processus avec Ctrl+C.
+
+\begin{itemize}
+\item \code{api/} valide l'entrée, appelle l'agent, le solveur et le modèle ;
+\item \code{ui/client.py} envoie les requêtes et traduit les statuts 200, 422, 503, les erreurs internes et les pannes réseau ;
+\item \code{ui/app.py} affiche l'état de l'API, les onglets, les graphiques et les tableaux.
+\end{itemize}
+L'adresse de l'API se règle par \code{SUPPLYCHAIN\_API\_URL}.
+
+\section{Les quatre onglets}
+\begin{figure}[h]\centering
+\includegraphics[width=0.82\textwidth]{../captures/tp5-agent.png}
+\caption{Onglet Agent : réponse chiffrée au retard du fournisseur du groupe S.}
+\end{figure}
+
+\begin{enumerate}
+\item \textbf{Agent} : la question en langage naturel et la réponse calculée ; une question hors sujet s'affiche en encadré d'information.
+\item \textbf{Prévisions} : la courbe prévue d'un produit et un avertissement quand ses ventes récentes sont trop variables.
+\item \textbf{Plan de production} : coût, taux de service, utilisation, usine la plus chargée, charge par usine et par semaine, plan téléchargeable en CSV.
+\item \textbf{Perturbations} : grève, retard fournisseur ou pic de demande ; tableau des plans de repli avec la référence, recommandation en vert, \code{A\_ARBITRER} en orange.
+\end{enumerate}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.82\textwidth]{../captures/tp5-perturbations.png}
+\caption{Onglet Perturbations : perte totale des fournisseurs principaux pendant 2 semaines.}
+\end{figure}
+
+\section{Gestion des refus et des pannes}
+Un 422 devient un avertissement qui reprend le message de l'API, par exemple « produit inconnu ». Un 503 indique les commandes à lancer pour obtenir données et modèle. Une API injoignable affiche « API injoignable » et arrête la page plutôt que de montrer des onglets vides. Une réponse hors contrat n'est jamais présentée comme un résultat.
+
+\section{Tests}
+\code{tests/test\_client.py} vérifie le client contre la vraie API (le \code{TestClient} de FastAPI est un client httpx) et contre des pannes simulées par \code{httpx.MockTransport}. \code{tests/test\_interface.py} exécute la page avec \code{AppTest} : état de l'API, onglets, question à l'agent, abstention, indicateurs du plan, recommandation et panne. Streamlit 1.39 perd parfois l'état client au premier rendu ; la fixture réessaie une fois.
+
+\begin{table}[h]\centering
+\caption{Contrôles du TP5.}
+\begin{tabular}{lr}\toprule
+Contrôle & Résultat \\\midrule
+\code{tests/test\_client.py} et \code{tests/test\_interface.py} & 18 tests réussis \\
+Couverture de \code{api/} & 100\,\% \\\bottomrule
+\end{tabular}\end{table}
+
+\section{Réponses aux questions}
+\begin{enumerate}
+\item \textbf{Pourquoi la page n'importe-t-elle pas le modèle ?} Le calcul reste dans le service : on peut changer de modèle ou de solveur sans toucher la page.
+\item \textbf{Que montre-t-elle quand l'agent ne sait pas ?} Le texte \code{INDETERMINE} et des exemples de questions qu'il comprend.
+\item \textbf{Que voit l'utilisateur quand l'API tombe ?} « API injoignable » avec la commande pour la lancer.
+\end{enumerate}
+
+\section{Limites}
+Une comparaison de scénarios relance quatre fois le solveur ; sur un réseau beaucoup plus grand, il faudrait un calcul asynchrone avec une file d'attente. La page n'a pas d'authentification : en production, l'accès par rôle prévu dans la fiche de cadrage serait nécessaire.
+
+\section{Contribution et reproduction}
+Yazid HABBACHI (membre B) a réalisé le client HTTP, la page et leurs tests ; Mustapha LEKRARI (membre A) a réalisé le lanceur \code{lancer.py} et les captures.
+
+\begin{lstlisting}
+bash lancer.sh
+\end{lstlisting}
+\end{document}
