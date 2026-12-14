@@ -4,7 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 TypePerturbation = Literal["retard_fournisseur", "greve", "pic_demande"]
-Intention = Literal["prevision", "plan", "scenario", "INDETERMINE"]
+Intention = Literal["prevision", "plan", "scenario", "documentation", "INDETERMINE"]
 
 
 class _Strict(BaseModel):

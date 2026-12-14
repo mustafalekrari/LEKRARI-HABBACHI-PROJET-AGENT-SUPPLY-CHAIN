@@ -1,4 +1,4 @@
-# Journal de bord du binôme : TP1 à TP6
+# Journal de bord du binôme : TP1 à TP7
 
 **Module** : Développement et déploiement d'applications intelligentes · **Sujet n°30** : Agent de planification de la chaîne d'approvisionnement (très avancé)
 
@@ -474,6 +474,228 @@ git tag v0.6.0 && git push --tags
 
 ---
 
+## TP7 : RAG local, la documentation qui répond avec ses sources
+
+Toutes les sorties de ce TP se relèvent en une commande, sur le poste du binôme (Ollama et les modèles y sont installés) :
+
+```bash
+bash lancer.sh --rag            # une fois : PyTorch CPU, bibliothèques, modèle d'embedding, qwen2.5:3b, index
+bash scripts/tp7_mesures.sh     # rejoue T0 à T8, sorties dans docs/tp7-sorties/
+```
+
+### T0 · Les prérequis
+
+```bash
+python verif_tp7.py
+```
+
+**Attendu** : `7/7 vérifications réussies`.
+
+**Obtenu** (voir `docs/tp7-sorties/t0_verif.txt`) :
+
+```
+À compléter après bash scripts/tp7_mesures.sh
+```
+
+- [ ] Conforme
+
+**Commentaire** :
+
+> À compléter.
+
+### T1 · Premier appel au modèle
+
+```bash
+python scripts/t1_appel.py
+```
+
+**Attendu** : deux réponses en une phrase ; le premier appel est plus lent (chargement du modèle en mémoire).
+
+**Obtenu** (voir `docs/tp7-sorties/t1_appel.txt`) :
+
+```
+À compléter après bash scripts/tp7_mesures.sh
+```
+
+- [ ] Conforme
+
+**Commentaire** :
+
+> À compléter : latences et tokens.
+
+### T2 · Sortie JSON validée
+
+```bash
+python scripts/t2_json.py
+```
+
+**Attendu** : un objet valide, éventuellement après une relance avec l'erreur Pydantic.
+
+**Obtenu** (voir `docs/tp7-sorties/t2_json.txt`) :
+
+```
+À compléter après bash scripts/tp7_mesures.sh
+```
+
+- [ ] Conforme
+
+**Commentaire** :
+
+> À compléter : nombre d'essais.
+
+### T3 · Embeddings et similarités
+
+```bash
+python scripts/t3_similarites.py
+```
+
+**Attendu** : dimension 384 ; phrases proches au-dessus des phrases sans rapport.
+
+**Obtenu** (voir `docs/tp7-sorties/t3_similarites.txt`) :
+
+```
+À compléter après bash scripts/tp7_mesures.sh
+```
+
+- [ ] Conforme
+
+**Commentaire** :
+
+> À compléter.
+
+### T4 · Ingestion du corpus (cours et projet)
+
+```bash
+python scripts/preparer_corpus.py
+python -m rag.ingest --vider
+python -m rag.ingest
+```
+
+**Attendu** : une ligne par fichier, dont les six documents `TP1_…` à `TP6_…` du projet ; total identique au second passage.
+
+**Obtenu** (voir `docs/tp7-sorties/t4_ingestion.txt`) :
+
+```
+À compléter après bash scripts/tp7_mesures.sh
+```
+
+- [ ] Conforme
+
+**Commentaire** :
+
+> À compléter : chunks et chunks tronqués.
+
+### T5 · Recherche
+
+```bash
+python scripts/t5_recherche.py "Comment la capacité d'une usine est-elle déduite de l'historique ?"
+python scripts/t5_recherche.py "Quelle capacité pour les usines ?" TP3
+python scripts/t5_recherche.py "Quelle est la capitale de l'Australie ?"
+```
+
+**Attendu** : `TP3_planification.md § Les hypothèses` en tête ; le filtre ne garde que TP3 ; la question hors sujet obtient tout de même un score.
+
+**Obtenu** (voir `docs/tp7-sorties/t5_recherche.txt`) :
+
+```
+À compléter après bash scripts/tp7_mesures.sh
+```
+
+- [ ] Conforme
+
+**Commentaire** :
+
+> À compléter : scores.
+
+### T6 · Réponse citée par l'API, relais de l'agent
+
+```bash
+uvicorn api.main:app --port 8000
+source outils_tp7.sh
+rag_stats
+ask_rag "Pourquoi la grève de l'usine 1915 ne fait-elle pas baisser le taux de service ?"
+ask_rag_brut "Quelle est la capitale de l'Australie ?"
+```
+
+**Attendu** : réponse citée ; cas (a), (b) ou (c) noté pour l'Australie ; 422 pour `{"question": "ok"}` ; `/agent` renvoie `documentation` avec citations pour une question de méthode.
+
+**Obtenu** (voir `docs/tp7-sorties/t6_api.txt`) :
+
+```
+À compléter après bash scripts/tp7_mesures.sh
+```
+
+- [ ] Conforme
+
+**Commentaire** :
+
+> À compléter.
+
+### T7 · Évaluation
+
+```bash
+python -m rag.eval --recherche
+python -m rag.eval
+python -m rag.eval --projet
+```
+
+**Attendu** : rappel@k, `score_top_min_in` et `score_top_max_out` pour régler `RAG_SEUIL` ; métriques du pipeline complet sur le jeu du kit et sur celui du projet.
+
+**Obtenu** (voir `docs/tp7-sorties/t7_recherche.txt, t7_complet.txt, t7_projet.txt`) :
+
+```
+À compléter après bash scripts/tp7_mesures.sh
+```
+
+- [ ] Conforme
+
+**Commentaire** :
+
+> À compléter : seuil retenu et justification.
+
+### T8 · Injections, puis tests
+
+```bash
+bash scripts/tp7_mesures.sh   # étape T8 : avec puis sans nettoyage
+python -m pytest -q tests/test_rag.py
+```
+
+**Attendu** : le commentaire HTML est neutralisé par le nettoyage, pas les deux injections visibles ; `15 passed`.
+
+**Obtenu** (voir `docs/tp7-sorties/t8_injections.txt, t8_tests.txt`) :
+
+```
+À compléter après bash scripts/tp7_mesures.sh
+```
+
+- [ ] Conforme
+
+**Commentaire** :
+
+> À compléter : six réponses observées.
+
+### T8 bis · Tests de branchement (sans bibliothèques lourdes)
+
+```bash
+python -m pytest -q tests/test_rag_integration.py
+```
+
+**Attendu** : tous les tests réussis, sans Ollama ni modèle d'embedding.
+
+**Obtenu** :
+
+```
+12 passed
+```
+
+- [x] Conforme
+
+**Commentaire** :
+
+> Un faux pipeline vérifie le routeur `/v1/rag` (503 sans RAG, 422 sur entrée invalide), le relais de l'agent vers la documentation, l'abstention conservée quand le RAG s'abstient aussi, et l'application de secours `api.rag_main`. La couverture de `api/` reste à 100 % ; ces tests tournent aussi dans la CI.
+
+---
+
 ## Les difficultés rencontrées
 
 - **Données réelles incomplètes** : SupplyGraph ne publie ni coûts, ni fournisseurs, ni capacités. Nous les avons déduits de l'historique, hypothèses regroupées dans `Parametres` et documentées dans `docs/semaine3.md`.
@@ -491,6 +713,8 @@ git tag v0.6.0 && git push --tags
 | API | réalisation | tests du contrat |
 | Interface | relecture | client HTTP et page Streamlit |
 | Paquet, CI, lancement en une commande | réalisation | vérification sur son poste |
+| RAG du TP7 : intégration, relais de l'agent | réalisation | corpus et jeu d'évaluation du projet |
+| Mesures T0 à T8 | à deux | à deux |
 
 ## Le bilan
 

@@ -30,7 +30,7 @@ def test_une_seule_source_pour_la_version():
 
 
 def test_la_roue_ne_contient_ni_donnees_ni_tests():
-    assert lire_pyproject()["tool"]["setuptools"]["packages"] == ["supplychain_app", "api", "ui"]
+    assert lire_pyproject()["tool"]["setuptools"]["packages"] == ["supplychain_app", "api", "ui", "rag", "llm"]
 
 
 def test_l_api_ne_bricole_pas_le_chemin_de_python():

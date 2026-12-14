@@ -63,13 +63,41 @@ class ServicePlanification:
             "justification": c.justification,
         }
 
-    def demander(self, question: str) -> dict[str, Any]:
+    def demander(self, question: str, rag: Any = None) -> dict[str, Any]:
+        """L'agent répond ; hors de ses outils, la documentation (RAG, TP7) prend le relais si elle est chargée."""
         reponse = self.agent.repondre(question)
+        if reponse.intention.type == "INDETERMINE" and rag is not None:
+            documentation = self._documenter(question, rag)
+            if documentation is not None:
+                return documentation
         return {
             "intention": reponse.intention.type,
             "texte": reponse.texte,
             "reformule_par_llm": reponse.reformule_par_llm,
             "donnees": reponse.donnees,
+        }
+
+    @staticmethod
+    def _documenter(question: str, rag: Any) -> dict[str, Any] | None:
+        """Réponse citée du RAG, ou None s'il s'abstient : l'agent garde alors INDETERMINE."""
+        if len(question.strip()) < 3:
+            return None
+        resultat = rag.ask(question)
+        reponse = resultat["answer"]
+        if reponse["hors_corpus"]:
+            return None
+        return {
+            "intention": "documentation",
+            "texte": reponse["reponse"],
+            "reformule_par_llm": True,
+            "donnees": {
+                "citations": reponse["citations"],
+                "sources": [
+                    {"source": h["source"], "section": h["section"], "score": round(h["score"], 2)}
+                    for h in resultat["hits"]
+                ],
+                "llm_appele": resultat["llm_appele"],
+            },
         }
 
 

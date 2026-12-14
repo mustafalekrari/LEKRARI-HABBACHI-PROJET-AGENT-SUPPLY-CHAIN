@@ -6,11 +6,16 @@ marqués « donnees_reelles » utilisent data/supplygraph/ s'il a été téléch
 """
 from __future__ import annotations
 
+import os
 from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+
+# Le RAG du TP7 (modèle d'embedding, index) n'est jamais chargé par les tests de l'API :
+# ses propres tests sont dans tests/test_rag.py et tests/test_rag_integration.py.
+os.environ["RAG_ACTIF"] = "0"
 
 ROOT = Path(__file__).resolve().parents[1]
 DONNEES_REELLES = ROOT / "data" / "supplygraph"

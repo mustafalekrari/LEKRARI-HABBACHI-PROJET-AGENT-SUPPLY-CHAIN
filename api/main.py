@@ -1,12 +1,14 @@
 """Points d'entrée HTTP de l'agent de planification."""
 from __future__ import annotations
 
+import os
 from contextlib import asynccontextmanager
-from typing import AsyncIterator
+from typing import Any, AsyncIterator
 
 from fastapi import FastAPI, HTTPException, Request
 
 from api.model import ServicePlanification, load_service
+from api.rag_router import router as rag_router
 from api.schemas import (
     AgentRequest,
     AgentResponse,
@@ -26,12 +28,28 @@ SANS_SERVICE = (
 )
 
 
+def charger_rag() -> Any:
+    """Pipeline RAG du TP7, ou None si ses bibliothèques, son modèle d'embedding manquent ou RAG_ACTIF=0.
+
+    L'agent de planification fonctionne sans lui : seules les routes /v1/rag répondent alors 503.
+    """
+    if os.getenv("RAG_ACTIF", "1") == "0":
+        return None
+    try:
+        from rag.generate import RagPipeline
+
+        return RagPipeline()
+    except Exception:  # bibliothèques absentes, modèle d'embedding non téléchargé, index illisible
+        return None
+
+
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     try:
         application.state.service = load_service()
     except FileNotFoundError:
         application.state.service = None
+    application.state.rag = charger_rag()
     yield
 
 
@@ -41,6 +59,7 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+app.include_router(rag_router)
 
 
 def get_service(request: Request) -> ServicePlanification:
@@ -102,7 +121,8 @@ def scenario(payload: ScenarioRequest, request: Request) -> ScenarioResponse:
 def agent(payload: AgentRequest, request: Request) -> AgentResponse:
     service = get_service(request)
     try:
-        return AgentResponse(**service.demander(payload.question))
+        rag = getattr(request.app.state, "rag", None)
+        return AgentResponse(**service.demander(payload.question, rag))
     except (KeyError, ValueError) as erreur:
         raise _refus(erreur) from None
     except RuntimeError:

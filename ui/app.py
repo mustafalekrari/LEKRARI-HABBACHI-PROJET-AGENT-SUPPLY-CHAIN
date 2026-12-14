@@ -41,7 +41,11 @@ with onglet_agent:
                 st.info(r.donnees["texte"])
             else:
                 st.markdown(r.donnees["texte"].replace("\n", "  \n"))
-                if r.donnees.get("reformule_par_llm"):
+                if r.donnees["intention"] == "documentation":
+                    st.caption("Réponse tirée de la documentation (RAG local), citations vérifiées par le code :")
+                    for c in r.donnees["donnees"].get("citations", []):
+                        st.markdown(f"> {c['extrait']}  \n— *{c['source']}, {c['section']}*")
+                elif r.donnees.get("reformule_par_llm"):
                     st.caption("Texte reformulé par le LLM, chiffres vérifiés contre les outils.")
         else:
             st.error(r.message)

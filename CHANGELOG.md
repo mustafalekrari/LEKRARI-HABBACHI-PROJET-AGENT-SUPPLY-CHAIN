@@ -2,6 +2,13 @@
 
 Le numéro de version suit les TP : 0.N.0 à la fin du TP N. Chaque version publiée porte une étiquette Git `v0.N.0`.
 
+## 0.7.0 (TP7) : le RAG local
+
+- Kit du TP7 intégré : client LLM (`llm/`), RAG (`rag/` : découpage, ChromaDB, recherche, génération JSON validée, vérification des citations, évaluation), scripts T1 à T5, document piégé, `verif_tp7.py`, `outils_tp7.ps1`.
+- Adapté au projet : la documentation du projet entre dans le corpus (`scripts/preparer_corpus.py`), jeu d'évaluation du projet (`--projet`), prompt élargi, fonctions `outils_tp7.sh` pour macOS et Linux.
+- Le routeur `/v1/rag` est branché dans `api/main.py` ; l'agent passe la main au RAG pour les questions de méthode (intention `documentation`, citations affichées dans la page).
+- `bash lancer.sh --rag` installe et prépare tout ; `scripts/tp7_mesures.sh` rejoue T0 à T8. Sans RAG installé, l'API démarre et `/v1/rag` répond 503 ; `tests/test_rag.py` est ignoré, `tests/test_rag_integration.py` teste le branchement partout.
+
 ## 0.6.0 (TP6) : le paquet
 
 - Le dépôt est un paquet `supplychain-agent` qui installe seul ses dépendances (FastAPI, uvicorn, Pydantic, pandas, scikit-learn 1.5, joblib, PuLP avec CBC) et fournit la commande `supplychain` (`--version`, `demander`, `prevoir`, `plan`, `scenario`, `serve`, `ui`).

@@ -22,6 +22,8 @@ Le script crée `.venv`, installe les dépendances, télécharge les données r�
 entraîne le modèle, démarre l'API (http://127.0.0.1:8000/docs) puis ouvre l'interface
 (http://localhost:8501). Seul prérequis : Python 3.11 et une connexion Internet au premier
 lancement. `bash lancer.sh --verifier` rejoue à la place les tests, ruff et mypy.
+`bash lancer.sh --rag` ajoute le RAG local du TP7 (PyTorch CPU, modèle d'embedding, Ollama
+et `qwen2.5:3b`, environ 4 Go la première fois).
 
 ## Livrables
 
@@ -31,8 +33,9 @@ lancement. `bash lancer.sh --verifier` rejoue à la place les tests, ruff et myp
 | Compte rendu du TP1 | `compte_rendu_yazid_habbachi_et_mustapha_lekrari.pdf` |
 | Compte rendu des TP2 et TP3 | `compte_rendu_yazid_habbachi_et_mustapha_lekrari_tp2_et_3.pdf` |
 | Comptes rendus des TP4, TP5, TP6 | `compte_rendu_yazid_habbachi_et_mustapha_lekrari_tp4.pdf`, `_tp5.pdf`, `_tp6.pdf` |
-| Journal de bord des TP1 à TP6 | `docs/journal-tp1-tp6.md` (captures dans `docs/captures/`) |
-| Notes de chaque TP | `docs/semaine2.md` à `docs/semaine6.md` |
+| Journal de bord des TP1 à TP7 | `docs/journal-tp1-tp6.md` (captures dans `docs/captures/`) |
+| Rapport du TP7 (RAG local) | `docs/RAPPORT_TP7.md`, sorties dans `docs/tp7-sorties/` |
+| Notes de chaque TP | `docs/semaine2.md` à `docs/semaine7.md` |
 | Sources LaTeX des comptes rendus | `docs/comptes-rendus/` (`bash docs/comptes-rendus/compiler.sh`) |
 
 ## Données réelles
@@ -75,10 +78,12 @@ supplychain-agent/
 ├── CHANGELOG.md       # une version par TP
 ├── requirements.txt
 ├── pyproject.toml     # paquet installable (TP6), ruff, mypy
-├── data/              # données SupplyGraph (téléchargées, hors Git) et jeu d'or des questions
+├── data/              # SupplyGraph (hors Git), jeu d'or, corpus et jeux d'évaluation du RAG
 ├── models/            # modèle entraîné (jamais dans Git), métriques versionnées
 ├── src/               # téléchargement, réseau de démonstration, entraînement, évaluation
 ├── supplychain_app/   # le paquet : données, prévision, optimiseur, scénarios, agent, CLI
+├── llm/, rag/         # TP7 : client LLM local et RAG (découpage, index, recherche, génération)
+├── pieges/            # TP7 : document piégé pour l'exercice d'injection
 ├── api/               # API FastAPI
 ├── ui/                # client API et interface Streamlit
 ├── tests/             # pytest (environnement, données, modèle, optimiseur, agent, API, interface)
@@ -159,6 +164,21 @@ supplychain serve
 
 Installé hors du dépôt, le paquet trouve le modèle et les données par les variables
 `SUPPLYCHAIN_MODELE` et `SUPPLYCHAIN_DONNEES`.
+
+## TP7 : RAG local
+
+```bash
+bash lancer.sh --rag             # installe, indexe, lance l'API avec /v1/rag et l'interface
+bash scripts/tp7_mesures.sh      # rejoue les contrôles T0 à T8, sorties dans docs/tp7-sorties/
+source outils_tp7.sh && ask_rag "Comment la capacité d'une usine est-elle calculée ?"
+```
+
+Le corpus réunit le support du chapitre 4, les prérequis du TP7 et la documentation du
+projet (`scripts/preparer_corpus.py`). L'agent passe la main au RAG pour les questions de
+méthode qu'il ne sait pas traiter avec ses outils ; la réponse est citée, et chaque
+citation est vérifiée par le code. Tout tourne en local (Ollama, `qwen2.5:3b`). Sans le
+RAG installé, l'application fonctionne comme au TP6 et `/v1/rag` répond 503. Détails :
+`docs/semaine7.md` et `docs/RAPPORT_TP7.md`.
 
 ## LLM facultatif
 
