@@ -25,7 +25,7 @@ Cocher une seule case :
 
 ## Données nécessaires et leur origine (obligatoire)
 
-Historique des ventes et de la production par produit, usines autorisées par produit, groupes de produits : jeu réel SupplyGraph (entreprise FMCG du Bangladesh, 40 produits, 25 usines, janvier à août 2023, GitHub et Kaggle). Coûts, fournisseurs et capacités, non publiés, sont déduits de l'historique par des hypothèses explicites.
+Historique des ventes et de la production par produit, usines autorisées par produit, groupes de produits : jeu réel SupplyGraph (entreprise FMCG du Bangladesh, janvier à août 2023, GitHub et Kaggle), restreint à 3 usines et 10 produits. Coûts, fournisseurs et capacités, non publiés, sont déduits de l'historique par des hypothèses explicites.
 
 ## Métrique de succès et seuil d'acceptation (obligatoire)
 

@@ -4,7 +4,7 @@
   supplychain demander "Le fournisseur du groupe S a 2 semaines de retard"
   supplychain prevoir SOS001L12P --horizon 4
   supplychain plan --horizon 4
-  supplychain scenario greve --cible 1915 --duree 2
+  supplychain scenario greve --cible 2111 --duree 2
   supplychain serve [--host 127.0.0.1] [--port 8000]
   supplychain ui                    (API + interface React dans le navigateur)
 """

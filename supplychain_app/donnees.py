@@ -28,6 +28,26 @@ FICHIERS = {
 }
 
 
+# Périmètre réduit retenu pour le projet : 3 usines réelles de SupplyGraph et les 10 produits
+# qu'elles fabriquent le plus. L'usine 2111 est la seule à fabriquer 7 d'entre eux, ce qui rend
+# les scénarios (grève, retard fournisseur) parlants. SUPPLYCHAIN_PERIMETRE=complet garde tout.
+PERIMETRE_REDUIT = {
+    "usines": ["1921", "1922", "2111"],
+    "produits": [
+        "SOS001L12P", "SOS005L04P", "SOS002L09P", "ATN01K24P", "SOS500M24P",
+        "POV001L24P", "SOS003L04P", "AT5X5K", "POP001L12P", "MAR01K24P",
+    ],
+}
+
+
+def perimetre_demande() -> str:
+    """« reduit » (par défaut) ou « complet », par la variable SUPPLYCHAIN_PERIMETRE."""
+    valeur = os.environ.get("SUPPLYCHAIN_PERIMETRE", "reduit").strip().lower()
+    if valeur not in {"reduit", "complet"}:
+        raise ValueError("SUPPLYCHAIN_PERIMETRE vaut « reduit » ou « complet »")
+    return valeur
+
+
 def dossier_donnees() -> Path:
     """Emplacement des données : la variable SUPPLYCHAIN_DONNEES, sinon data/supplygraph."""
     return Path(
@@ -45,6 +65,7 @@ class Reseau:
     ventes: pd.DataFrame  # index = semaine, colonnes = produits
     production: pd.DataFrame  # index = semaine, colonnes = produits
     source: str = "supplygraph"
+    perimetre: str = "complet"
     usines: list[str] = field(init=False)
 
     def __post_init__(self) -> None:
@@ -67,8 +88,9 @@ def _nom_produit(colonne: str) -> str:
     return colonne.split(".", 1)[0]
 
 
-def charger_reseau(dossier: Path | None = None) -> Reseau:
+def charger_reseau(dossier: Path | None = None, perimetre: str | None = None) -> Reseau:
     dossier = dossier or dossier_donnees()
+    perimetre = perimetre or perimetre_demande()
     manquants = [nom for nom in FICHIERS.values() if not (dossier / nom).is_file()]
     if manquants:
         raise FileNotFoundError(
@@ -92,6 +114,18 @@ def charger_reseau(dossier: Path | None = None) -> Reseau:
     groupes = pd.read_csv(dossier / FICHIERS["groupes"])
     groupe = {str(n): str(g) for n, g in zip(groupes["Node"], groupes["Group"], strict=True)}
 
+    # Périmètre réduit : seulement si ses usines existent dans ces données (pas dans le réseau de démo)
+    retenu = "complet"
+    toutes = {u for us in usines_par_produit.values() for u in us}
+    if perimetre == "reduit" and set(PERIMETRE_REDUIT["usines"]) <= toutes:
+        garder = set(PERIMETRE_REDUIT["usines"])
+        usines_par_produit = {
+            p: sorted(set(us) & garder)
+            for p, us in usines_par_produit.items()
+            if p in PERIMETRE_REDUIT["produits"] and set(us) & garder
+        }
+        retenu = "reduit"
+
     # Un produit sans usine connue ou sans vente ne peut pas être planifié
     produits = [
         p for p in ventes.columns
@@ -106,4 +140,5 @@ def charger_reseau(dossier: Path | None = None) -> Reseau:
         ventes=ventes[produits],
         production=production[produits],
         source=dossier.name,
+        perimetre=retenu,
     )

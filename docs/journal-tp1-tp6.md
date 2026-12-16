@@ -14,7 +14,7 @@
 
 ## Comment lire ce journal
 
-Chaque contrôle donne la commande, le résultat **attendu**, le résultat **obtenu** (les lignes utiles de la sortie, pas tout le terminal), la case **Conforme**, un **commentaire** de deux ou trois phrases et une **capture** rangée dans `docs/captures/`. Les sorties ont été obtenues sous Python 3.11.18, sur un clone frais, avec les données réelles SupplyGraph. Les commandes sont écrites pour macOS et Linux ; sous Windows, remplacer `source .venv/bin/activate` par `.venv\Scripts\Activate.ps1`.
+Chaque contrôle donne la commande, le résultat **attendu**, le résultat **obtenu** (les lignes utiles de la sortie, pas tout le terminal), la case **Conforme**, un **commentaire** de deux ou trois phrases et une **capture** rangée dans `docs/captures/`. Les sorties ont été obtenues sous Python 3.11.18, sur un clone frais, avec les données réelles SupplyGraph restreintes à 3 usines et 10 produits (version 0.9.0). Les captures de l'interface (TP5) montrent l'état de l'époque, avant le passage à React. Les commandes sont écrites pour macOS et Linux ; sous Windows, remplacer `source .venv/bin/activate` par `.venv\Scripts\Activate.ps1`.
 
 ---
 
@@ -206,14 +206,14 @@ python src/train.py
 **Obtenu** :
 
 ```
-Source : supplygraph, 40 produits, 25 usines, 31 semaines
-  validation  WAPE 0.460  moyenne mobile 8 semaines
-  validation  WAPE 0.480  ridge relative (sklearn)
-  validation  WAPE 0.486  moyenne mobile 4 semaines
-  validation  WAPE 0.577  gradient boosting (sklearn)
-  validation  WAPE 0.630  naif (semaine précédente)
+Source : supplygraph, 10 produits, 3 usines, 31 semaines
+  validation  WAPE 0.456  moyenne mobile 8 semaines
+  validation  WAPE 0.480  moyenne mobile 4 semaines
+  validation  WAPE 0.553  ridge relative (sklearn)
+  validation  WAPE 0.566  gradient boosting (sklearn)
+  validation  WAPE 0.616  naif (semaine précédente)
 Retenu : moyenne mobile 8 semaines
-WAPE test (4 dernières semaines) : 0.204 (seuil 0.25, naïf 0.263)
+WAPE test (4 dernières semaines) : 0.201 (seuil 0.25, naïf 0.248)
 ```
 
 - [x] Conforme
@@ -230,12 +230,12 @@ WAPE test (4 dernières semaines) : 0.204 (seuil 0.25, naïf 0.263)
 python -m pytest tests/test_donnees.py tests/test_model.py -q
 ```
 
-**Attendu** : `21 passed`.
+**Attendu** : `24 passed`.
 
 **Obtenu** :
 
 ```
-21 passed, 1 warning in 1.55s
+24 passed, 1 warning in 1.60s
 ```
 
 - [x] Conforme
@@ -266,7 +266,7 @@ python -m pytest tests/test_optimiseur.py tests/test_agent.py -q
 
 **Commentaire** :
 
-> Le programme linéaire (PuLP, solveur CBC) respecte les capacités, les usines autorisées et le bilan de stock produit par produit. Un retard total du fournisseur du groupe S fait chuter le service à 84,6 % sans action ; le fournisseur secondaire le ramène à 100 % pour 697 128 au lieu de 1 323 128.
+> Le programme linéaire (PuLP, solveur CBC) respecte les capacités, les usines autorisées et le bilan de stock produit par produit. Un retard total du fournisseur du groupe S fait chuter le service à 82,9 % sans action ; le fournisseur secondaire le ramène à 100 % pour 629 812 au lieu de 1 203 730.
 
 ![T6 : tests de l'optimiseur et de l'agent](captures/tp3-tests.png)
 
@@ -276,25 +276,25 @@ python -m pytest tests/test_optimiseur.py tests/test_agent.py -q
 uvicorn api.main:app --reload
 curl -s localhost:8000/health
 curl -s -X POST localhost:8000/agent -H 'Content-Type: application/json' \
-     -d '{"question": "Grève à l usine 1915 pendant 2 semaines"}'
+     -d '{"question": "Grève à l usine 2111 pendant 2 semaines"}'
 ```
 
-**Attendu** : `status ok`, 40 produits, 25 usines ; une réponse `scenario` chiffrée.
+**Attendu** : `status ok`, 10 produits, 3 usines ; une réponse `scenario` chiffrée.
 
 **Obtenu** :
 
 ```
-{"status":"ok","modele":"moyenne mobile 8 semaines","artefact":"models/prevision.joblib","donnees":"supplygraph","produits":40,"usines":25}
+{"status":"ok","modele":"moyenne mobile 8 semaines","artefact":"models/prevision.joblib","donnees":"supplygraph","produits":10,"usines":3}
 intention: scenario
-Recommandation : attendre sans action, plan le moins cher (679 036) …
-Le réseau absorbe la grève : la production bascule vers les autres usines autorisées …
+Sans action, le taux de service passe de 100.0% à 79.7% et le coût de 612 062 à 1 313 578.
+Recommandation : à arbitrer par le planificateur, aucun plan n'atteint 95% de service …
 ```
 
 - [x] Conforme
 
 **Commentaire** :
 
-> La grève de l'usine la plus chargée ne coûte que 999 de plus : la plupart des produits réels sont autorisés dans 7 à 13 usines. C'est un résultat métier, pas un défaut : la redondance du réseau joue le rôle d'assurance.
+> L'usine 2111 est la seule à fabriquer 7 des 10 produits : aucun plan de repli n'atteint 95 % de service, l'agent rend la main (A_ARBITRER). Une grève à 1921, au contraire, est absorbée par 1922, qui fabrique les mêmes produits.
 
 ![T7 : API](captures/tp3-api.png)
 
@@ -352,13 +352,13 @@ ruff check .
 mypy api
 ```
 
-**Attendu** : couverture ≥ 95 %, ruff et mypy muets, `167 passed` une fois les deux membres commités.
+**Attendu** : couverture ≥ 95 %, ruff et mypy muets, `169 passed, 1 skipped` une fois les deux membres commités.
 
 **Obtenu** :
 
 ```
-TOTAL               173      0   100%
-1 failed, 166 passed
+TOTAL               261      0   100%
+1 failed, 168 passed, 1 skipped
 All checks passed!
 Success: no issues found in 4 source files
 ```
@@ -385,7 +385,7 @@ bash lancer.sh
 
 **Attendu** : l'API puis la page s'ouvrent ; les quatre onglets répondent.
 
-**Obtenu** : page ouverte sur http://localhost:8501, « API prête : moyenne mobile 8 semaines · données supplygraph (40 produits, 25 usines) ».
+**Obtenu** : page ouverte sur http://localhost:8501, « API prête : moyenne mobile 8 semaines · données supplygraph (10 produits, 3 usines) ».
 
 - [x] Conforme
 
@@ -435,13 +435,13 @@ supplychain --version
 supplychain demander "Pic de demande de 100 % pendant 2 semaines"
 ```
 
-**Attendu** : `supplychain-agent 0.6.0` et une réponse chiffrée.
+**Attendu** : `supplychain-agent 0.9.0` (0.6.0 à la fin du TP6) et une réponse chiffrée.
 
 **Obtenu** :
 
 ```
-supplychain-agent 0.6.0
-Recommandation : ouvrir des heures supplémentaires, plan le moins cher (1 178 511) …
+supplychain-agent 0.9.0
+Recommandation : ouvrir des heures supplémentaires, plan le moins cher (1 034 313) …
 ```
 
 - [x] Conforme
@@ -472,7 +472,7 @@ git tag v0.6.0 && git push --tags
 
 **Commentaire** :
 
-> La CI télécharge les données réelles, entraîne, évalue l'agent, rejoue les 167 tests et installe la roue hors du dépôt.
+> La CI télécharge les données réelles, entraîne, évalue l'agent, rejoue les 170 tests Python et les 6 tests vitest et installe la roue hors du dépôt.
 
 ---
 
@@ -615,7 +615,7 @@ python scripts/t5_recherche.py "Quelle est la capitale de l'Australie ?"
 uvicorn api.main:app --port 8000
 source outils_tp7.sh
 rag_stats
-ask_rag "Pourquoi la grève de l'usine 1915 ne fait-elle pas baisser le taux de service ?"
+ask_rag "Pourquoi une grève à l'usine 2111 ne trouve-t-elle aucun plan de repli ?"
 ask_rag_brut "Quelle est la capitale de l'Australie ?"
 ```
 
@@ -720,4 +720,4 @@ python -m pytest -q tests/test_rag_integration.py
 
 ## Le bilan
 
-L'application relie de bout en bout des données industrielles réelles à une recommandation chiffrée et explicable : prévision (WAPE 0,204), plan multi-usines optimal, trois perturbations et quatre plans de repli, agent qui s'abstient hors périmètre et rend la main au planificateur quand aucun plan n'atteint 95 % de service. Les limites principales sont les hypothèses de coûts et de capacités, et un jeu d'or encore trop proche du code qu'il teste.
+L'application relie de bout en bout des données industrielles réelles à une recommandation chiffrée et explicable : prévision (WAPE 0,201), plan multi-usines optimal, trois perturbations et quatre plans de repli, agent qui s'abstient hors périmètre et rend la main au planificateur quand aucun plan n'atteint 95 % de service. Les limites principales sont les hypothèses de coûts et de capacités, et un jeu d'or encore trop proche du code qu'il teste.

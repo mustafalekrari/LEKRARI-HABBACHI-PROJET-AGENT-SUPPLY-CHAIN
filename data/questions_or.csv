@@ -4,9 +4,9 @@ Combien allons-nous vendre de ATN01K24P le mois prochain ?,prevision,,
 Prévois la demande de POP001L12P sur un horizon de 8 semaines,prevision,,
 Donne-moi le plan de production sur 4 semaines,plan,,
 Comment répartir la production entre les usines ?,plan,,
-Grève à l'usine 1915 pendant 2 semaines : que faire ?,scenario,greve,1915
-Les ouvriers de l'usine 2103 sont en grève 3 semaines,scenario,greve,2103
-Arrêt de l'usine 1901 pendant une semaine,scenario,greve,1901
+Grève à l'usine 2111 pendant 2 semaines : que faire ?,scenario,greve,2111
+Les ouvriers de l'usine 1922 sont en grève 3 semaines,scenario,greve,1922
+Arrêt de l'usine 1921 pendant une semaine,scenario,greve,1921
 Le fournisseur du groupe S a 2 semaines de retard,scenario,retard_fournisseur,S
 Rupture d'approvisionnement matière pour le groupe P,scenario,retard_fournisseur,P
 Le fournisseur de SOS001L12P livre seulement 50 % pendant 3 semaines,scenario,retard_fournisseur,S

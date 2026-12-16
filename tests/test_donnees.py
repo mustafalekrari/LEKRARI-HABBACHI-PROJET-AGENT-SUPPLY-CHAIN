@@ -2,7 +2,13 @@
 import pandas as pd
 import pytest
 
-from supplychain_app.donnees import FICHIERS, charger_reseau, dossier_donnees
+from supplychain_app.donnees import (
+    FICHIERS,
+    PERIMETRE_REDUIT,
+    charger_reseau,
+    dossier_donnees,
+    perimetre_demande,
+)
 from tests.conftest import DONNEES_REELLES
 
 
@@ -44,9 +50,37 @@ def test_dossier_configurable(monkeypatch, tmp_path, root):
     assert dossier_donnees() == root / "data" / "supplygraph"
 
 
-@pytest.mark.skipif(not (DONNEES_REELLES / FICHIERS["ventes"]).exists(), reason="python src/download_data.py")
-def test_donnees_reelles_supplygraph():
+REELLES = pytest.mark.skipif(
+    not (DONNEES_REELLES / FICHIERS["ventes"]).exists(), reason="python src/download_data.py"
+)
+
+
+@REELLES
+def test_donnees_reelles_perimetre_reduit_par_defaut(monkeypatch):
+    """Le projet travaille sur 3 usines réelles et les 10 produits qu'elles fabriquent le plus."""
+    monkeypatch.delenv("SUPPLYCHAIN_PERIMETRE", raising=False)
     reseau = charger_reseau(DONNEES_REELLES)
+    assert reseau.perimetre == "reduit"
+    assert reseau.usines == PERIMETRE_REDUIT["usines"]
+    assert sorted(reseau.produits) == sorted(PERIMETRE_REDUIT["produits"])
+    assert reseau.usines_par_produit["SOS001L12P"] == ["2111"]  # seule usine : la grève y est critique
+    assert reseau.usines_par_produit["ATN01K24P"] == ["1921", "1922"]
+    assert len(reseau.ventes) == 31 and str(reseau.ventes.index[0].date()) == "2023-01-08"
+
+
+@REELLES
+def test_donnees_reelles_completes():
+    reseau = charger_reseau(DONNEES_REELLES, perimetre="complet")
+    assert reseau.perimetre == "complet"
     assert len(reseau.produits) == 40 and len(reseau.usines) == 25
-    assert len(reseau.ventes) == 31
-    assert str(reseau.ventes.index[0].date()) == "2023-01-08"
+
+
+def test_perimetre_ignore_sur_le_reseau_de_demo(dossier_demo):
+    """Les usines du périmètre n'existent pas dans le réseau de démonstration : il reste entier."""
+    assert charger_reseau(dossier_demo, perimetre="reduit").perimetre == "complet"
+
+
+def test_perimetre_invalide(monkeypatch):
+    monkeypatch.setenv("SUPPLYCHAIN_PERIMETRE", "moyen")
+    with pytest.raises(ValueError, match="reduit"):
+        perimetre_demande()

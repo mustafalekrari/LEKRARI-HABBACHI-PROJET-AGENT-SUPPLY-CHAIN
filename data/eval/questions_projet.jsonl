@@ -1,7 +1,7 @@
-{"question": "Quelle est la WAPE de test du modèle de prévision retenu ?", "sources": ["TP2_prevision.md"], "sections": ["Résultats"], "mots_cles": ["0,204"], "hors_corpus": false}
+{"question": "Quelle est la WAPE de test du modèle de prévision retenu ?", "sources": ["TP2_prevision.md"], "sections": ["Résultats"], "mots_cles": ["0,201"], "hors_corpus": false}
 {"question": "Pourquoi le découpage des données est-il temporel et non aléatoire ?", "sources": ["TP2_prevision.md"], "sections": ["Le découpage"], "mots_cles": ["futur"], "hors_corpus": false}
 {"question": "Comment la capacité d'une usine est-elle déduite de l'historique ?", "sources": ["TP3_planification.md"], "sections": ["Les hypothèses"], "mots_cles": ["110"], "hors_corpus": false}
-{"question": "Pourquoi la grève de l'usine 1915 ne fait-elle pas baisser le taux de service ?", "sources": ["TP3_planification.md"], "sections": ["Résultats"], "mots_cles": ["usines"], "hors_corpus": false}
+{"question": "Pourquoi une grève à l'usine 2111 ne trouve-t-elle aucun plan de repli ?", "sources": ["TP3_planification.md"], "sections": ["Résultats"], "mots_cles": ["2111"], "hors_corpus": false}
 {"question": "Que répond l'agent à une question hors de son périmètre ?", "sources": ["TP4_qualite.md", "TP5_interface.md"], "sections": ["Deux formes", "Réponses"], "mots_cles": ["INDETERMINE"], "hors_corpus": false}
 {"question": "Quelle variable indique au paquet installé où se trouve le modèle ?", "sources": ["TP6_paquet.md"], "sections": ["1."], "mots_cles": ["SUPPLYCHAIN_MODELE"], "hors_corpus": false}
 {"question": "Qui est l'utilisateur final de l'agent de planification ?", "sources": ["TP1_cadrage_supply_chain.md"], "sections": ["Utilisateur"], "mots_cles": ["S&OP"], "hors_corpus": false}

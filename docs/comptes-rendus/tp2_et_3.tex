@@ -5,13 +5,15 @@
 \maketitle
 \thispagestyle{empty}
 \begin{abstract}
-Le TP2 entraîne la prévision hebdomadaire de la demande sur les données réelles SupplyGraph (40 produits, 25 usines, 31 semaines). Cinq prévisionnistes sont comparés sur un découpage temporel ; la moyenne mobile 8 semaines est retenue avec une WAPE de test de 0,204, contre 0,263 pour la prévision naïve. Le TP3 ajoute un programme linéaire multi-usines (PuLP, CBC), trois perturbations, quatre plans de repli, un agent qui explique les chiffres et une API FastAPI. Un retard total du fournisseur du groupe S fait tomber le service à 84,6\,\% ; le fournisseur secondaire le ramène à 100\,\% pour un coût de 697\,128 au lieu de 1\,323\,128.
+Le TP2 entraîne la prévision hebdomadaire de la demande sur les données réelles SupplyGraph, restreintes à 3 usines et 10 produits sur 31 semaines. Cinq prévisionnistes sont comparés sur un découpage temporel ; la moyenne mobile 8 semaines est retenue avec une WAPE de test de 0,201, contre 0,248 pour la prévision naïve. Le TP3 ajoute un programme linéaire multi-usines (PuLP, CBC), trois perturbations, quatre plans de repli, un agent qui explique les chiffres et une API FastAPI. Un retard total du fournisseur du groupe S fait tomber le service à 82,9\,\% ; le fournisseur secondaire le ramène à 100\,\% pour un coût de 629\,812 au lieu de 1\,203\,730. Une grève à l'usine 2111, seule à fabriquer 7 des 10 produits, n'a aucun repli suffisant : la décision revient au planificateur.
 \end{abstract}
 
 \section{Les données réelles}
 SupplyGraph (Wasi, Islam et Akib, AAAI 2024) provient de la base de planification d'une grande entreprise FMCG du Bangladesh. Le script \code{src/download\_data.py} télécharge quatre fichiers du dépôt public : usines autorisées par produit, groupes de produits, commandes et production journalières du 01/01/2023 au 09/08/2023.
 
 Les ventes sont agrégées par semaine se terminant le dimanche ; la première et la dernière semaine, incomplètes, sont retirées. Une colonne dupliquée (\code{POP001L12P.1}) est additionnée au même produit. Il reste 31 semaines complètes.
+
+Le projet retient un périmètre réduit de la même entreprise : les usines 1921, 1922 et 2111 et les 10 produits qu'elles fabriquent le plus (groupes S, P, A et M). L'usine 2111 est la seule à fabriquer 7 d'entre eux ; 1921 et 1922 se partagent les 3 autres. Les données restent réelles, seul le périmètre est restreint, comme pour un planificateur responsable d'un site régional.
 
 \section{Le modèle de prévision (TP2)}
 Le découpage est temporel : 23 semaines pour l'apprentissage, 4 pour choisir le modèle, 4 pour le test, mesuré une seule fois. Chaque prévisionniste prévoit la semaine suivante à partir des retards 1 à 4 et des moyennes mobiles 4 et 8 semaines ; l'horizon de plusieurs semaines s'obtient par réinjection.
@@ -20,14 +22,14 @@ Le découpage est temporel : 23 semaines pour l'apprentissage, 4 pour choisir le
 \caption{Sélection sur la fenêtre de validation (WAPE, plus bas = meilleur).}
 \begin{tabular}{lr}\toprule
 Prévisionniste & WAPE validation \\\midrule
-Moyenne mobile 8 semaines (retenu) & \textbf{0,460} \\
-Ridge relative (scikit-learn) & 0,480 \\
-Moyenne mobile 4 semaines & 0,486 \\
-Gradient boosting (scikit-learn) & 0,577 \\
-Naïf (semaine précédente) & 0,630 \\\bottomrule
+Moyenne mobile 8 semaines (retenu) & \textbf{0,456} \\
+Moyenne mobile 4 semaines & 0,480 \\
+Ridge relative (scikit-learn) & 0,553 \\
+Gradient boosting (scikit-learn) & 0,566 \\
+Naïf (semaine précédente) & 0,616 \\\bottomrule
 \end{tabular}\end{table}
 
-Sur le test, la WAPE du modèle retenu est de \textbf{0,204} (naïf : 0,263, seuil : 0,25). La validation est plus difficile que le test car elle contient une semaine de fin juin où les commandes tombent à 64\,935 unités, soit environ le quart d'une semaine normale. Avec 31 semaines, les modèles appris ne dépassent pas un lissage : la sélection sur validation l'établit honnêtement, et le cadre choisira un modèle appris dès que l'historique sera plus long.
+Sur le test, la WAPE du modèle retenu est de \textbf{0,201} (naïf : 0,248, seuil : 0,25). La validation est plus difficile que le test car elle contient la semaine de fin juin 2023 où les commandes s'effondrent, celle de l'Aïd al-Adha, une fête que le Maroc partage. Avec 31 semaines, les modèles appris ne dépassent pas un lissage : la sélection sur validation l'établit honnêtement, et le cadre choisira un modèle appris dès que l'historique sera plus long.
 
 \section{Le moteur de planification (TP3)}
 Le programme linéaire de \code{supplychain\_app/optimiseur.py} décide, semaine par semaine, la production de chaque produit dans chacune de ses usines autorisées, les stocks, les retards et les achats de matière. Il minimise production, stockage, pénalités de retard et surcoûts de repli, sous quatre familles de contraintes : bilan de stock, capacité des usines, usines autorisées (réelles) et approvisionnement par groupe de produits.
@@ -38,13 +40,14 @@ SupplyGraph ne publie ni coûts, ni fournisseurs, ni capacités. Ils sont dédui
 \caption{Plans calculés sur les données réelles, horizon 4 semaines.}
 \begin{tabular}{L{5.6cm}L{4.2cm}L{4.4cm}}\toprule
 Situation & Sans action & Plan recommandé \\\midrule
-Référence & coût 678\,037, service 100\,\% & -- \\
-Fournisseur du groupe S absent 2 semaines & 1\,323\,128, service 84,6\,\% & secondaire : 697\,128, 100\,\% \\
-Grève à l'usine 1915 (la plus chargée) 2 semaines & 679\,036, service 100\,\% & attendre \\
-Demande $\times$ 2 sur 2 semaines & 1\,264\,081, service 98,7\,\% & heures sup. : 1\,178\,511, 100\,\% \\\bottomrule
+Référence & coût 612\,062, service 100\,\% & -- \\
+Fournisseur du groupe S absent 2 semaines & 1\,203\,730, service 82,9\,\% & secondaire : 629\,812, 100\,\% \\
+Grève à l'usine 1921, 2 semaines & 612\,300, service 100\,\% & attendre (1922 reprend) \\
+Grève à l'usine 2111, 2 semaines & 1\,313\,578, service 79,7\,\% & \code{A\_ARBITRER} \\
+Demande $\times$ 2 sur 2 semaines & 1\,117\,476, service 98,3\,\% & heures sup. : 1\,034\,313, 100\,\% \\\bottomrule
 \end{tabular}\end{table}
 
-La grève est absorbée parce que la plupart des produits sont autorisés dans 7 à 13 usines : la redondance du réseau coûte 999 de plus sans perte de service. La recommandation est le plan le moins cher qui atteint 95\,\% de service ; si aucun ne l'atteint, elle vaut \code{A\_ARBITRER} et la décision revient à la réunion S\&OP.
+Une grève à 1921 est absorbée par 1922, qui fabrique les mêmes produits, pour 238 de plus. À 2111, seule usine de 7 produits, aucun plan de repli n'atteint 95\,\% de service. La recommandation est le plan le moins cher qui atteint 95\,\% de service ; si aucun ne l'atteint, elle vaut \code{A\_ARBITRER} et la décision revient à la réunion S\&OP.
 
 \section{L'agent et l'API}
 L'agent reconnaît l'intention de la question (prévision, plan, scénario), en extrait l'usine, le groupe, le produit, la durée et l'intensité, appelle les outils et rédige la réponse à partir de leurs résultats. Hors périmètre, il répond \code{INDETERMINE}. Un LLM compatible OpenAI peut reformuler le texte, mais sa version est rejetée si elle contient un nombre absent des calculs.

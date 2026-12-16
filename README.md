@@ -55,10 +55,15 @@ demande en plus Ollama (https://ollama.com/download) et environ 4 Go de téléch
 ## Données réelles
 
 Le projet tourne sur **SupplyGraph** (Wasi, Islam et Akib, AAAI 2024) : données réelles de
-planification de production d'une grande entreprise FMCG du Bangladesh, 40 produits,
-25 usines, 5 groupes de produits, ventes et production journalières du 01/01/2023 au
-09/08/2023. Le jeu est public sur [GitHub](https://github.com/CIOL-SUST/SupplyGraph) et sur
+planification de production d'une grande entreprise FMCG du Bangladesh (40 produits,
+25 usines, ventes et production journalières du 01/01/2023 au 09/08/2023). Le jeu est public sur [GitHub](https://github.com/CIOL-SUST/SupplyGraph) et sur
 [Kaggle](https://www.kaggle.com/datasets/azminetoushikwasi/supplygraph-supply-chain-planning-using-gnns).
+
+Le projet en retient un **périmètre réduit de la même entreprise : 3 usines (1921, 1922,
+2111) et les 10 produits qu'elles fabriquent le plus**. L'usine 2111 est la seule à
+fabriquer 7 de ces produits, tandis que 1921 et 1922 se partagent les 3 autres : une
+grève n'a donc pas le même effet selon l'usine touchée. `SUPPLYCHAIN_PERIMETRE=complet`
+reprend tout le réseau.
 
 Ce que SupplyGraph ne publie pas (coûts, fournisseurs, capacités nominales) est déduit de
 l'historique par des hypothèses explicites, regroupées dans `supplychain_app/optimiseur.py`
@@ -183,7 +188,7 @@ npm run build               # réécrit ui/web/ : à commiter
 ```bash
 pip install -e .
 supplychain --version
-supplychain demander "Grève à l'usine 1915 pendant 2 semaines"
+supplychain demander "Grève à l'usine 2111 pendant 2 semaines"
 supplychain scenario retard_fournisseur --cible S --duree 2
 supplychain serve
 ```

@@ -1,6 +1,6 @@
 # Démarche à suivre pour le test
 
-Ce dépôt se vérifie de deux façons, qui contrôlent les mêmes choses : `scripts/check_setup.py` parle aux humains (lignes OK, ATTENTION, ERREUR) et `pytest` parle à la machine (167 tests Python et 6 tests vitest, repris par la CI ; les 15 tests du RAG ne tournent que si `bash lancer.sh --rag` a été fait).
+Ce dépôt se vérifie de deux façons, qui contrôlent les mêmes choses : `scripts/check_setup.py` parle aux humains (lignes OK, ATTENTION, ERREUR) et `pytest` parle à la machine (170 tests Python et 6 tests vitest, repris par la CI ; les 15 tests du RAG ne tournent que si `bash lancer.sh --rag` a été fait).
 
 Les tests tournent **hors ligne** : ils fabriquent le réseau de démonstration (`src/make_demo.py`) et l'entraînent dans un dossier temporaire, sans jamais toucher `data/` ni `models/`. Deux tests utilisent en plus les données réelles, s'ils les trouvent.
 
@@ -28,7 +28,7 @@ python src/train.py
 python src/evaluate.py
 ```
 
-Résultat attendu : `WAPE test (4 dernières semaines) : 0.204 (seuil 0.25, naïf 0.263)` puis `Intentions comprises : 18/18 (100%)`.
+Résultat attendu : `WAPE test (4 dernières semaines) : 0.201 (seuil 0.25, naïf 0.248)` puis `Intentions comprises : 18/18 (100%)`.
 
 ## Étape 3. Lire le diagnostic
 
@@ -45,7 +45,7 @@ Objectif : `0 erreur(s), 0 avertissement(s)`. Les blocs Données et modèle pass
 | `pytest tests/test_cadrage.py -q` | 12 passed | fiches de cadrage remplies, une approche cochée |
 | `pytest tests/test_environment.py -q` | 31 passed | Python, paquets, solveur CBC, structure, `.gitignore` |
 | `pytest tests/test_git_history.py -q` | 3 passed | deux auteurs de commits, `.venv/` jamais commité |
-| `pytest tests/test_donnees.py -q` | 6 passed | format SupplyGraph, semaines complètes, colonne dupliquée |
+| `pytest tests/test_donnees.py -q` | 9 passed | format SupplyGraph, semaines complètes, colonne dupliquée, périmètre 3 usines |
 | `pytest tests/test_model.py -q` | 15 passed | WAPE, absence de fuite du futur, découpage, métriques |
 | `pytest tests/test_optimiseur.py -q` | 15 passed | capacités, bilan de stock, perturbations, `A_ARBITRER` |
 | `pytest tests/test_agent.py -q` | 22 passed | compréhension, abstention, garde-fou LLM, jeu d'or |
@@ -64,7 +64,7 @@ ruff check .
 mypy api
 ```
 
-Résultat attendu : **166 passed, 1 skipped** sans le RAG installé, **181 passed** avec, couverture de l'API 100 %, ruff et mypy muets. Poussez, puis ouvrez l'onglet Actions sur GitHub : `.github/workflows/ci.yml` télécharge les données réelles, entraîne, évalue l'agent, rejoue les tests et installe la roue hors du dépôt.
+Résultat attendu : **169 passed, 1 skipped** sans le RAG installé, **184 passed** avec, couverture de l'API 100 %, ruff et mypy muets. Poussez, puis ouvrez l'onglet Actions sur GitHub : `.github/workflows/ci.yml` télécharge les données réelles, entraîne, évalue l'agent, rejoue les tests et installe la roue hors du dépôt.
 
 ## Étape 6. Refaire le test sur un clone frais
 

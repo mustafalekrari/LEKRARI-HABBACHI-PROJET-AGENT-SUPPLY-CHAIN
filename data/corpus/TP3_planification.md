@@ -25,19 +25,22 @@ SupplyGraph ne publie ni coûts, ni fournisseurs, ni capacités. Ils sont dédui
 | Stockage, retard | 0,02 et 5,00 par unité et par semaine |
 | Stock initial | une semaine de demande moyenne |
 
-## Résultats mesurés sur les données réelles (horizon 4 semaines)
+## Résultats mesurés sur les données réelles (3 usines, 10 produits, horizon 4 semaines)
 
-Plan de référence : coût **678 037**, taux de service **100 %**, utilisation des usines
-**43,0 %**, toutes les capacités respectées.
+Plan de référence : coût **612 062**, taux de service **100 %**, utilisation des usines
+**41,0 %**, toutes les capacités respectées.
 
-| Perturbation | Sans action | Plan recommandé |
+| Perturbation (2 semaines) | Sans action | Plan recommandé |
 | --- | --- | --- |
-| Fournisseur principal du groupe S absent 2 semaines | 1 323 128, service 84,6 % | fournisseur secondaire : 697 128, service 100 % |
-| Grève à l'usine 1915 (la plus chargée) 2 semaines | 679 036, service 100 % | attendre : la production bascule vers les autres usines |
-| Demande × 2 sur tous les produits 2 semaines | 1 264 081, service 98,7 % | heures supplémentaires : 1 178 511, service 100 % |
+| Fournisseur principal du groupe S absent | 1 203 730, service 82,9 % | fournisseur secondaire : 629 812, service 100 % |
+| Grève à l'usine 1921 | 612 300, service 100 % | attendre : 1922 fabrique les mêmes produits |
+| Grève à l'usine 2111 | 1 313 578, service 79,7 % | **A_ARBITRER** : aucun repli n'atteint 95 % |
+| Demande × 2 sur tous les produits | 1 117 476, service 98,3 % | heures supplémentaires : 1 034 313, service 100 % |
 
-La grève est absorbée parce que la plupart des produits sont autorisés dans 7 à 13
-usines : la redondance du réseau réel coûte 999 de plus, sans perte de service.
+Les deux grèves montrent ce que l'agent apporte. À 1921, la redondance avec 1922 absorbe
+l'arrêt pour 238 de plus. À 2111, seule usine de 7 produits, aucun plan de repli
+(fournisseur secondaire, heures supplémentaires) ne suffit : l'agent ne force pas de
+choix et rend la décision à la réunion S&OP, avec le meilleur taux atteignable (79,7 %).
 
 ## L'agent
 

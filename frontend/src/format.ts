@@ -53,7 +53,7 @@ export function versCsv(lignes: LigneProduction[]): string {
 
 export const EXEMPLES = [
   "Le fournisseur du groupe S a 2 semaines de retard, que faire ?",
-  "Grève à l'usine 1915 pendant 2 semaines",
+  "Grève à l'usine 2111 pendant 2 semaines",
   "Pic de demande de 60 % sur le groupe S",
   "Prévision de demande pour SOS001L12P",
   "Donne-moi le plan de production sur 4 semaines",

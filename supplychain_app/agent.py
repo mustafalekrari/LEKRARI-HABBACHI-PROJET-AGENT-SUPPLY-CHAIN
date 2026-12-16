@@ -150,7 +150,7 @@ class Agent:
                 intention,
                 "Je ne sais pas répondre à cette question avec les outils de planification. "
                 "Exemples : « prévision de SOS001L12P », « plan de production sur 4 semaines », "
-                "« grève à l'usine 1915 pendant 2 semaines », « retard du fournisseur du groupe S », "
+                "« grève à l'usine 2111 pendant 2 semaines », « retard du fournisseur du groupe S », "
                 "« pic de demande de 30 % ».",
             )
         return reformuler(reponse)

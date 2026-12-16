@@ -38,7 +38,7 @@ supplychain --version
 supplychain demander "Pic de demande de 100 % pendant 2 semaines"
 \end{lstlisting}
 
-La commande affiche \code{supplychain-agent 0.6.0}, puis recommande d'ouvrir des heures supplémentaires : 1\,178\,511 pour 100\,\% de service, contre 1\,264\,081 et 98,7\,\% sans action. La CI rejoue cette installation à chaque push.
+La commande affiche la version du paquet, puis recommande d'ouvrir des heures supplémentaires : 1\,034\,313 pour 100\,\% de service, contre 1\,117\,476 et 98,3\,\% sans action. La CI rejoue cette installation à chaque push.
 
 \section{Le lancement en une commande}
 Au-delà du paquet, \code{lancer.sh} et \code{lancer.ps1} préparent tout depuis un clone frais : environnement virtuel, dépendances, données, modèle, API puis interface. Une marque dans \code{.venv} évite de réinstaller tant que les fichiers \code{requirements} n'ont pas changé.
@@ -57,7 +57,7 @@ Au-delà du paquet, \code{lancer.sh} et \code{lancer.ps1} préparent tout depuis
 Contrôle & Résultat \\\midrule
 \code{tests/test\_packaging.py} & 10 tests réussis \\
 Roue installée hors du dépôt & réponse de l'agent \\
-Suite complète & 167 tests \\\bottomrule
+Suite complète & 170 tests Python et 6 tests React \\\bottomrule
 \end{tabular}\end{table}
 
 \section{Contribution et reproduction}
@@ -65,6 +65,6 @@ Mustapha LEKRARI (membre A) a réalisé le paquet, la commande, la CI et les scr
 
 \begin{lstlisting}
 pip install -e .
-supplychain demander "Grève à l'usine 1915 pendant 2 semaines"
+supplychain demander "Grève à l'usine 2111 pendant 2 semaines"
 \end{lstlisting}
 \end{document}

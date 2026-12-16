@@ -2,6 +2,12 @@
 
 Le numéro de version suit les TP : 0.N.0 à la fin du TP N. Chaque version publiée porte une étiquette Git `v0.N.0`.
 
+## 0.9.0 : périmètre de 3 usines
+
+- Le projet travaille par défaut sur un périmètre réduit de SupplyGraph : 3 usines réelles (1921, 1922, 2111) et les 10 produits qu'elles fabriquent le plus. `SUPPLYCHAIN_PERIMETRE=complet` reprend les 40 produits et 25 usines.
+- Mesures refaites : WAPE de test 0,201 (naïf 0,248) ; plan de référence 612 062 ; une grève à 2111, seule usine de 7 produits, mène à A_ARBITRER.
+- Jeu d'or, exemples de l'interface, documentation, comptes rendus et présentation mis à jour.
+
 ## 0.8.0 : l'interface React
 
 - L'interface Streamlit est remplacée par une page React (Vite, TypeScript, Recharts) dans `frontend/`, aux mêmes quatre onglets.
